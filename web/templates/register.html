@@ -1,0 +1,4325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дашборд - Margelet</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+		:root {
+			--primary-color: #0088cc;
+			--secondary-color: #f8f9fa;
+			--text-color: #333;
+			--border-color: #dee2e6;
+			--message-incoming: #ffffff;
+			--message-outgoing: #dcf8c6;
+			--hover-color: #f1f1f1;
+			--system-message: #e3f2fd;
+		}
+
+		[data-theme="dark"] {
+			--primary-color: #2d88ff;
+			--secondary-color: #242526;
+			--text-color: #e4e6eb;
+			--border-color: #3e4042;
+			--message-incoming: #3e4042;
+			--message-outgoing: #0088cc;
+			--hover-color: #3a3b3c;
+			--system-message: #1e3a4a;
+		}
+
+		html, body {
+			height: 100%;
+			overflow: hidden;
+		}
+
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+			background-color: var(--secondary-color);
+			color: var(--text-color);
+			transition: background-color 0.3s, color 0.3s;
+			margin: 0;
+			padding: 0;
+		}
+
+		.chat-container {
+			height: 100vh;
+			border-radius: 0;
+			overflow: hidden;
+			box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+			background-color: var(--secondary-color);
+			display: flex;
+			flex-direction: row;
+		}
+
+		.chat-sidebar {
+			background-color: var(--secondary-color);
+			border-right: 1px solid var(--border-color);
+			height: 100vh;
+			overflow-y: auto;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.chat-main {
+			height: 100vh;
+			display: flex;
+			flex-direction: column;
+			flex: 1;
+			overflow: hidden;
+		}
+
+		.chat-info {
+			padding: 15px;
+			border-bottom: 1px solid var(--border-color);
+			background-color: var(--secondary-color);
+			flex-shrink: 0;
+		}
+
+		.chat-messages {
+			flex: 1;
+			overflow-y: auto;
+			padding: 20px;
+			background-color: #f0f2f5;
+			background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%239C92AC' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+		}
+
+		[data-theme="dark"] .chat-messages {
+			background-color: #1a1a1a;
+			background-image: none;
+		}
+
+		.chat-input {
+			background-color: var(--secondary-color);
+			border-top: 1px solid var(--border-color);
+			padding: 15px;
+			flex-shrink: 0;
+		}
+
+		.message {
+			margin-bottom: 15px;
+			max-width: 70%;
+			animation: fadeIn 0.3s;
+			display: flex;
+			flex-direction: column;
+		}
+
+		@keyframes fadeIn {
+			from { opacity: 0; transform: translateY(10px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		.message.incoming {
+			margin-right: auto;
+			align-items: flex-start;
+		}
+
+		.message.outgoing {
+			margin-left: auto;
+			align-items: flex-end;
+		}
+
+		.message.system {
+			margin: 20px auto;
+			max-width: 80%;
+			align-items: center;
+		}
+
+		.message-bubble {
+			padding: 10px 15px;
+			border-radius: 18px;
+			box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+			word-wrap: break-word;
+			width: fit-content;
+			max-width: 100%;
+		}
+
+		.message.incoming .message-bubble {
+			background-color: var(--message-incoming);
+			border-bottom-left-radius: 5px;
+		}
+
+		.message.outgoing .message-bubble {
+			background-color: var(--message-outgoing);
+			border-bottom-right-radius: 5px;
+		}
+
+		.message.system .message-bubble {
+			background-color: var(--system-message);
+			border-radius: 18px;
+			text-align: center;
+			font-style: italic;
+		}
+
+		.message-sender {
+			font-size: 12px;
+			font-weight: 600;
+			color: var(--primary-color);
+			margin-bottom: 3px;
+			padding-left: 5px;
+			padding-right: 5px;
+		}
+
+		.message.outgoing .message-sender {
+			color: var(--text-color);
+			opacity: 0.8;
+		}
+
+		.message-time {
+			font-size: 11px;
+			color: #999;
+			margin-top: 5px;
+			padding-left: 5px;
+			padding-right: 5px;
+		}
+
+		.message-avatar {
+			width: 32px;
+			height: 32px;
+			border-radius: 50%;
+			background-color: var(--primary-color);
+			color: white;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			font-size: 14px;
+			flex-shrink: 0;
+		}
+
+		.message.incoming .message-avatar {
+			margin-right: 8px;
+		}
+
+		.message.outgoing .message-avatar {
+			margin-left: 8px;
+			order: 1;
+		}
+
+		.message-row {
+			display: flex;
+			align-items: flex-start;
+			width: 100%;
+		}
+
+		.message.outgoing .message-row {
+			flex-direction: row-reverse;
+		}
+
+		.message-content {
+			display: flex;
+			flex-direction: column;
+			max-width: calc(100% - 50px);
+		}
+
+		.file-message {
+			width: 100%;
+		}
+
+		.photo-message .photo-preview {
+			display: block;
+			margin-bottom: 5px;
+		}
+
+		.photo-message img {
+			max-width: 300px;
+			max-height: 200px;
+			border-radius: 8px;
+			cursor: pointer;
+			transition: opacity 0.2s;
+		}
+
+		.photo-message img:hover {
+			opacity: 0.9;
+		}
+
+		.file-attachment {
+			display: flex;
+			align-items: center;
+			padding: 10px;
+			background-color: var(--secondary-color);
+			border-radius: 8px;
+			border: 1px solid var(--border-color);
+		}
+
+		.file-attachment i {
+			color: var(--primary-color);
+		}
+
+		.file-details {
+			flex: 1;
+			min-width: 0;
+		}
+
+		.file-name {
+			font-weight: 500;
+			font-size: 14px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.file-size {
+			font-size: 12px;
+			color: #999;
+		}
+
+		.file-info {
+			font-size: 12px;
+			color: #999;
+			display: flex;
+			align-items: center;
+		}
+
+		.chat-item {
+			padding: 12px 15px;
+			border-bottom: 1px solid var(--border-color);
+			cursor: pointer;
+			transition: background-color 0.2s;
+		}
+
+		.chat-item:hover {
+			background-color: var(--hover-color);
+		}
+
+		.chat-item.active {
+			background-color: rgba(0, 136, 204, 0.1);
+			border-left: 3px solid var(--primary-color);
+		}
+
+		.chat-avatar {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			background-color: var(--primary-color);
+			color: white;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			flex-shrink: 0;
+		}
+
+		.inline-keyboard {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 5px;
+			margin-top: 10px;
+		}
+
+		.inline-keyboard button {
+			flex: 1;
+			min-width: 100px;
+			padding: 8px 12px;
+			border: 1px solid var(--border-color);
+			background-color: var(--secondary-color);
+			color: var(--text-color);
+			border-radius: 8px;
+			cursor: pointer;
+			transition: all 0.2s;
+			font-size: 14px;
+		}
+
+		.inline-keyboard button:hover {
+			background-color: var(--hover-color);
+		}
+
+		.reply-keyboard {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			margin-top: 10px;
+		}
+
+		.reply-keyboard button {
+			padding: 10px 15px;
+			border: none;
+			background-color: var(--primary-color);
+			color: white;
+			border-radius: 20px;
+			cursor: pointer;
+			transition: opacity 0.2s;
+		}
+
+		.reply-keyboard button:hover {
+			opacity: 0.9;
+		}
+
+		.typing-indicator {
+			display: flex;
+			align-items: center;
+			padding: 10px 15px;
+			background-color: var(--message-incoming);
+			border-radius: 18px;
+			width: fit-content;
+			margin-bottom: 15px;
+		}
+
+		.typing-dots {
+			display: flex;
+			gap: 4px;
+		}
+
+		.typing-dot {
+			width: 8px;
+			height: 8px;
+			background-color: #999;
+			border-radius: 50%;
+			animation: typing 1.4s infinite ease-in-out;
+		}
+
+		.typing-dot:nth-child(1) { animation-delay: -0.32s; }
+		.typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+		@keyframes typing {
+			0%, 80%, 100% { transform: scale(0); }
+			40% { transform: scale(1); }
+		}
+
+		.unread-badge {
+			background-color: var(--primary-color);
+			color: white;
+			border-radius: 50%;
+			width: 20px;
+			height: 20px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 12px;
+			font-weight: bold;
+		}
+
+		.sidebar-header {
+			padding: 15px;
+			border-bottom: 1px solid var(--border-color);
+			background-color: var(--secondary-color);
+			flex-shrink: 0;
+		}
+
+		.chat-title {
+			font-weight: 600;
+			font-size: 18px;
+			margin-bottom: 5px;
+		}
+
+		.chat-status {
+			font-size: 12px;
+			color: #666;
+		}
+
+		.no-chat-selected {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			height: 100%;
+			padding: 20px;
+			text-align: center;
+			color: #666;
+		}
+
+		.no-chat-icon {
+			font-size: 64px;
+			color: #ddd;
+			margin-bottom: 20px;
+		}
+
+		.mobile-menu-btn {
+			display: none;
+			margin-right: 10px;
+		}
+
+		.upload-progress {
+			position: fixed;
+			top: 20px;
+			right: 20px;
+			width: 300px;
+			background-color: var(--secondary-color);
+			border: 1px solid var(--border-color);
+			border-radius: 8px;
+			padding: 15px;
+			box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+			z-index: 9999;
+		}
+
+		.progress-bar {
+			height: 4px;
+			background-color: var(--primary-color);
+			border-radius: 2px;
+			transition: width 0.3s;
+		}
+
+		/* Стили для камеры */
+		video {
+			transition: opacity 0.3s;
+		}
+
+		.btn-lg.rounded-circle {
+			box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+			transition: transform 0.2s;
+		}
+
+		.btn-lg.rounded-circle:hover {
+			transform: scale(1.1);
+		}
+
+		.btn-lg.rounded-circle:active {
+			transform: scale(0.95);
+		}
+
+		/* Стили для превью */
+		#photo-preview-modal img {
+			box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+		}
+
+		/* Индикатор записи видео */
+		.recording-indicator {
+			position: absolute;
+			top: 20px;
+			right: 20px;
+			width: 15px;
+			height: 15px;
+			background-color: #ff4444;
+			border-radius: 50%;
+			animation: pulse 1.5s infinite;
+		}
+
+		@keyframes pulse {
+			0% {
+				box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
+			}
+			70% {
+				box-shadow: 0 0 0 10px rgba(255, 68, 68, 0);
+			}
+			100% {
+				box-shadow: 0 0 0 0 rgba(255, 68, 68, 0);
+			}
+		}
+
+		/* Стили для удаленных сообщений */
+		.message-deleted {
+			opacity: 0.8;
+		}
+
+		.deleted-message {
+			background-color: var(--border-color) !important;
+			border: 1px dashed var(--text-muted) !important;
+		}
+
+		.deleted-message .message-text {
+			font-style: italic;
+			color: var(--text-muted);
+			text-align: center;
+			padding: 5px 0;
+		}
+
+		.deleted-info {
+			text-align: center;
+			margin-top: 2px;
+			font-size: 10px;
+		}
+
+		.deleted-info i {
+			margin-right: 3px;
+		}
+
+		/* Стили для информации об авторе в удаленных сообщениях */
+		.message-deleted .message-sender {
+			opacity: 0.7;
+			font-size: 11px;
+		}
+
+		.deleted-info {
+			font-size: 9px;
+			color: var(--text-muted);
+			display: inline-block;
+			margin-left: 4px;
+		}
+
+		.deleted-info i {
+			font-size: 8px;
+			margin-right: 2px;
+		}
+
+		/* Для темной темы */
+		[data-theme="dark"] .deleted-message {
+			background-color: #3a3b3c !important;
+			border-color: #5a5b5c !important;
+		}
+
+		/* Контейнер для клавиатуры */
+		#keyboard-container {
+			position: relative;
+			width: 100%;
+			margin-bottom: 10px;
+		}
+
+		/* ========== КОМПАКТНАЯ САЛАТОВАЯ КЛАВИАТУРА ========== */
+		.bot-keyboard {
+			position: absolute;
+			bottom: 100%;
+			left: 10px;
+			right: 10px;
+			background: transparent;
+			margin-bottom: 8px;
+			padding: 8px;
+			animation: fadeInUp 0.2s ease-out;
+			transition: opacity 0.2s, transform 0.2s;
+		}
+
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.keyboard-buttons {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			justify-content: center;
+		}
+
+		/* САЛАТОВЫЕ КНОПКИ - основной стиль */
+		.keyboard-btn {
+			display: inline-flex;
+			align-items: center;
+			padding: 8px 16px;
+			background-color: #e8f5e9;  /* Салатовый фон */
+			border: 1px solid #a5d6a7;    /* Легкая граница */
+			border-radius: 30px;
+			color: #2e7d32;               /* Темно-зеленый текст */
+			font-size: 14px;
+			font-weight: 500;
+			cursor: pointer;
+			transition: all 0.2s ease;
+			box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+			min-width: 90px;
+			justify-content: center;
+		}
+
+		.keyboard-btn:hover {
+			background-color: #c8e6c9;    /* Чуть темнее при наведении */
+			border-color: #81c784;
+			box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+		}
+
+		.keyboard-btn:active {
+			transform: scale(0.98);
+			background-color: #c8e6c9;
+		}
+
+		.btn-emoji {
+			font-size: 16px;
+			margin-right: 6px;
+		}
+
+		.btn-text {
+			font-size: 13px;
+			letter-spacing: 0.3px;
+		}
+
+		/* Для мобильных */
+		@media (max-width: 768px) {
+			.mobile-menu-btn {
+				display: block;
+			}
+			
+			.chat-sidebar {
+				position: absolute;
+				width: 100%;
+				height: 100vh;
+				z-index: 1000;
+				display: none;
+			}
+			
+			.chat-sidebar.active {
+				display: flex;
+			}
+			
+			.message {
+				max-width: 85%;
+			}
+			
+			.photo-message img {
+				max-width: 250px;
+				max-height: 180px;
+			}
+			
+			.btn-lg.rounded-circle {
+				width: 60px !important;
+				height: 60px !important;
+				font-size: 20px !important;
+			}
+			
+			#photo-preview-modal img {
+				max-width: 95%;
+				max-height: 60%;
+			}
+			
+			.keyboard-btn {
+				padding: 8px 14px;
+				font-size: 13px;
+				min-width: 80px;
+			}
+			
+			.btn-emoji {
+				font-size: 15px;
+				margin-right: 4px;
+			}
+			
+			.btn-text {
+				font-size: 12px;
+			}
+		}	
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Боковая панель с чатами -->
+        <div class="col-md-4 col-lg-3 chat-sidebar" id="chat-sidebar">
+            <!-- Информация о пользователе в верхней части -->
+            <div class="sidebar-header user-info-header">
+                <div class="d-flex align-items-center">
+                    <div class="chat-avatar me-3">
+                        {{ user.username[0].upper() if user.username else 'U' }}
+                    </div>
+                    <div>
+                        <div class="fw-bold">{{ user.username }}</div>
+                        <small class="text-muted">Онлайн</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Заголовок боковой панели с поиском -->
+            <div class="sidebar-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0">Чаты</h5>
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary" id="new-chat-btn">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" 
+                               placeholder="Поиск чатов..." 
+                               id="search-chats">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Список чатов -->
+            <div class="flex-grow-1 overflow-auto" id="chats-list">
+                <!-- Чаты будут загружены динамически -->
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-comments fa-2x mb-3"></i>
+                    <p>Чатов пока нет</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Основная область чата -->
+        <div class="chat-main">
+            <!-- Информация о текущем чате -->
+            <div class="chat-info d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-outline-secondary btn-sm me-2 mobile-menu-btn" 
+                            id="toggle-sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <div class="chat-title" id="current-chat-title">
+                            Выберите чат
+                        </div>
+                        <div class="chat-status" id="current-chat-status">
+                            Нажмите на чат слева для начала общения
+                        </div>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" 
+                            type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>			
+					
+					<ul class="dropdown-menu dropdown-menu-end">
+						
+						{% if user.is_admin %}					
+						<li><a class="dropdown-item" href="#" id="chat-info-btn">
+							<i class="fas fa-info-circle me-2"></i>Информация о чате
+						</a></li>
+						{% endif %}
+						
+						<!-- Кнопка очистки истории - видна только администраторам -->
+						{% if user.is_admin %}
+						<li><a class="dropdown-item" href="#" id="clear-chat-btn">
+							<i class="fas fa-trash me-2"></i>Очистить историю
+						</a></li>
+						{% endif %}
+						
+						{% if user.is_admin %}
+						<li><a class="dropdown-item" href="#" id="export-chat-btn">
+							<i class="fas fa-download me-2"></i>Экспорт чата
+						</a></li>
+						{% endif %}
+						
+						<!-- Кнопка восстановления чата - видна только администраторам -->
+						{% if user.is_admin %}
+						<li><a class="dropdown-item" href="#" id="restore-chat-btn">
+							<i class="fas fa-upload me-2"></i>Восстановить из файла
+						</a></li>
+						{% endif %}
+						
+						<!-- Админ-панель - видна только администраторам -->
+						{% if user.is_admin %}
+						<li><a class="dropdown-item" href="/admin/users">
+							<i class="fas fa-users-cog me-2"></i>Управление пользователями
+						</a></li>
+						{% endif %}
+						
+						<li><hr class="dropdown-divider"></li>
+						
+						<li><a class="dropdown-item" href="#" id="logout-btn" onclick="event.preventDefault(); logout(); return false;">
+							<i class="fas fa-sign-out-alt"></i>Выйти из аккаунта
+						</a></li>
+					</ul>
+                </div>
+            </div>
+            
+            <!-- Область сообщений - ТОЛЬКО ЗДЕСЬ СКРОЛЛ -->
+            <div class="chat-messages" id="chat-messages">
+                <!-- Контент будет загружен динамически -->
+            </div>
+            
+            <!-- Панель ввода сообщения -->
+            <div class="chat-input">
+                <div id="keyboard-container" class="mb-2">
+                    <!-- Клавиатуры будут отображаться здесь -->
+                </div>
+                <div class="input-group">
+                    <button class="btn btn-outline-secondary" type="button" id="attach-btn">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+					<button class="btn btn-outline-secondary" type="button" id="keyboard-btn" style="display: none;">
+						<i class="fas fa-keyboard"></i>
+					</button>					
+                    <textarea class="form-control" 
+                              id="message-input" 
+                              placeholder="Введите сообщение..."
+                              rows="1"></textarea>
+                    <button class="btn btn-primary" type="button" id="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="mt-2 d-flex justify-content-between">
+                    <small class="text-muted">
+                        Нажмите Enter для отправки, Shift+Enter для новой строки
+                    </small>
+                    <div id="typing-indicator" style="display: none;">
+                        <small class="text-muted">
+                            <i class="fas fa-pencil-alt me-1"></i>
+                            <span id="typing-user">Кто-то</span> печатает...
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно информации о чате -->
+    <div class="modal fade" id="chatInfoModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Информация о чате</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="chat-info-content">
+                        <!-- Информация будет загружена динамически -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Скрытая форма для загрузки файлов -->
+    <form id="file-upload-form" style="display: none;">
+        <input type="file" id="file-input" multiple>
+    </form>
+
+	<!-- Скрытая форма для восстановления чата -->
+	<form id="restore-upload-form" style="display: none;">
+		<input type="file" id="restore-file-input" accept=".txt">
+	</form>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Глобальные переменные
+        let currentUser = {{ user|tojson }};
+        let currentChat = null;
+        let currentChatInfo = null;
+        let websocket = null;
+        let connectionRetries = 0;
+        const maxRetries = 5;
+        let lastChatChecked = false; // Добавить эту строку
+        
+        // ============== УНИВЕРСАЛЬНАЯ ФУНКЦИЯ ДЛЯ API ЗАПРОСОВ ==============
+        async function apiRequest(url, options = {}) {
+            const token = localStorage.getItem('auth_token');
+            
+            if (!token) {
+                console.error('No auth token found');
+                window.location.href = '/login';
+                return null;
+            }
+            
+            const headers = {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+            
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers: headers
+                });
+                
+                if (response.status === 401) {
+                    console.error('Unauthorized - redirecting to login');
+                    localStorage.removeItem('auth_token');
+                    localStorage.removeItem('session_token');
+                    window.location.href = '/login';
+                    return null;
+                }
+                
+                return response;
+            } catch (error) {
+                console.error('API request error:', error);
+                throw error;
+            }
+        }
+        
+        // ============== ФУНКЦИИ ДЛЯ РАБОТЫ С ФАЙЛАМИ ==============
+        
+        // Отображение прогресса загрузки
+        function showUploadProgress(fileName, percent) {
+            let progressDiv = document.getElementById('upload-progress');
+            
+            if (!progressDiv) {
+                // Создаем новый прогресс-бар, если его нет
+                progressDiv = document.createElement('div');
+                progressDiv.id = 'upload-progress';
+                progressDiv.className = 'upload-progress';
+                document.body.appendChild(progressDiv);
+            }
+            
+            // Обновляем содержимое
+            progressDiv.innerHTML = `
+                <div class="d-flex align-items-center mb-2">
+                    <i class="fas fa-file-upload me-2 text-primary"></i>
+                    <span class="flex-grow-1 text-truncate">${escapeHtml(fileName)}</span>
+                    <button type="button" class="btn-close btn-sm" onclick="this.parentElement.parentElement.remove()"></button>
+                </div>
+                <div class="progress" style="height: 4px;">
+                    <div class="progress-bar" style="width: ${percent}%;"></div>
+                </div>
+                <div class="text-end mt-1">
+                    <small class="text-muted">${percent}%</small>
+                </div>
+            `;
+            
+            // Если загрузка завершена, автоматически удаляем через 3 секунды
+            if (percent >= 100) {
+                setTimeout(() => {
+                    const div = document.getElementById('upload-progress');
+                    if (div) div.remove();
+                }, 3000);
+            }
+        }
+        
+        // Загрузка файла
+        async function uploadFile(file, chatId) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('chat_id', chatId);
+            
+            const token = localStorage.getItem('auth_token');
+            
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                
+                xhr.upload.addEventListener('progress', (e) => {
+                    if (e.lengthComputable) {
+                        const percent = Math.round((e.loaded / e.total) * 100);
+                        showUploadProgress(file.name, percent);
+                    }
+                });
+                
+                xhr.addEventListener('load', () => {
+                    if (xhr.status === 200) {
+                        try {
+                            const response = JSON.parse(xhr.responseText);
+                            console.log('Upload response:', response);
+                            
+                            // Обновляем временное сообщение с реальными данными от сервера
+                            const tempId = response.temp_id; // Нужно передавать temp_id
+                            if (tempId) {
+                                const tempElement = document.querySelector(`[data-message-id="${tempId}"]`);
+                                if (tempElement) {
+                                    tempElement.dataset.messageId = response.message_id;
+                                    console.log('Updated message ID from', tempId, 'to', response.message_id);
+                                }
+                            }
+                            
+                            resolve(response);
+                        } catch (e) {
+                            reject(e);
+                        }
+                    } else {
+                        reject(new Error(`Upload failed: ${xhr.status}`));
+                    }
+                    showUploadProgress(file.name, 100);
+                });
+                
+                xhr.addEventListener('error', (e) => {
+                    reject(e);
+                    showUploadProgress(file.name, 0);
+                });
+                
+                xhr.open('POST', '/api/upload');
+                xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+                xhr.send(formData);
+            });
+        }
+        
+        // Обработка выбранных файлов
+        async function handleFileSelect(event) {
+            const files = event.target.files;
+            if (!files.length || !currentChat) return;
+            
+            for (let file of files) {
+                // Создаем уникальный ID для временного сообщения
+                const tempId = 'temp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                
+                // Показываем сообщение локально (сразу с временным ID)
+                const tempMessage = {
+                    chat_id: currentChat,
+                    user_id: currentUser.id,
+                    username: currentUser.username,
+                    text: `[${file.type.startsWith('image/') ? 'photo' : 'document'}] ${file.name}`,
+                    message_type: file.type.startsWith('image/') ? 'photo' : 'document',
+                    file_url: URL.createObjectURL(file), // Временный URL для превью
+                    file_name: file.name,
+                    file_size: file.size,
+                    timestamp: new Date().toISOString(),
+                    created_at: new Date().toISOString(),
+                    message_id: tempId,
+                    id: tempId
+                };
+                
+                appendMessage(tempMessage);
+                
+                try {
+                    // Сохраняем temp_id для обновления после загрузки
+                    const result = await uploadFile(file, currentChat);
+                    console.log('Upload result:', result);
+                    
+                    // Находим временное сообщение и обновляем его
+                    const tempElement = document.querySelector(`[data-message-id="${tempId}"]`);
+                    
+                    if (tempElement && result.message_id) {
+                        // Обновляем ID сообщения
+                        tempElement.dataset.messageId = result.message_id;
+                        console.log('Updated file message ID from', tempId, 'to', result.message_id);
+                        
+                        // Обновляем URL файла на реальный
+                        const imgElement = tempElement.querySelector('img');
+                        if (imgElement && result.file_url) {
+                            imgElement.src = result.file_url;
+                        }
+                        
+                        const downloadLink = tempElement.querySelector('a[download]');
+                        if (downloadLink && result.file_url) {
+                            downloadLink.href = result.file_url;
+                        }
+                    }
+                    
+                } catch (error) {
+                    console.error('Error uploading file:', error);
+                    showError(`Ошибка загрузки файла: ${file.name}`);
+                    
+                    // Помечаем сообщение как ошибочное
+                    const tempElement = document.querySelector(`[data-message-id="${tempId}"]`);
+                    if (tempElement) {
+                        tempElement.classList.add('message-error');
+                        const timeElement = tempElement.querySelector('.message-time');
+                        if (timeElement) {
+                            timeElement.innerHTML += ' <i class="fas fa-exclamation-triangle text-danger" title="Ошибка загрузки"></i>';
+                        }
+                    }
+                }
+            }
+            
+            // Очищаем input для возможности повторного выбора тех же файлов
+            event.target.value = '';
+        }
+        
+        // Форматирование размера файла
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Отображение файлового сообщения
+        function renderFileMessage(message) {
+            const fileIcon = {
+                'photo': 'fa-image',
+                'video': 'fa-video',
+                'audio': 'fa-music',
+                'document': 'fa-file'
+            }[message.message_type] || 'fa-file';
+            
+            const fileSize = message.file_size ? formatFileSize(message.file_size) : '';
+            
+            if (message.message_type === 'photo') {
+                return `
+                    <div class="file-message photo-message">
+                        <a href="${message.file_url || '#'}" target="_blank" class="photo-preview">
+                            <img src="${message.file_url || '#'}" alt="${escapeHtml(message.file_name || 'Фото')}" 
+                                 style="max-width: 300px; max-height: 200px; border-radius: 8px; cursor: pointer;">
+                        </a>
+                        <div class="file-info mt-1">
+                            <i class="fas ${fileIcon} me-1"></i>
+                            <span class="file-name">${escapeHtml(message.file_name || 'Фото')}</span>
+                            ${fileSize ? `<span class="file-size ms-2">(${fileSize})</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="file-message">
+                        <div class="file-attachment">
+                            <i class="fas ${fileIcon} fa-2x me-3"></i>
+                            <div class="file-details">
+                                <div class="file-name">${escapeHtml(message.file_name || 'Файл')}</div>
+                                ${fileSize ? `<div class="file-size">${fileSize}</div>` : ''}
+                            </div>
+                            <a href="${message.file_url || '#'}" download="${escapeHtml(message.file_name || 'file')}" 
+                               class="btn btn-sm btn-outline-primary ms-auto">
+                                <i class="fas fa-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        // ============== ОСНОВНЫЕ ФУНКЦИИ ЧАТА ==============
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            connectWebSocket();
+            loadChats(); // Теперь эта функция запускает всю цепочку загрузки
+            setupEventListeners();
+            setupAutoResize();
+            
+            // Инициализация загрузки файлов
+            const fileInput = document.getElementById('file-input');
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            if (window.location.pathname === '/admin/users') {
+                loadUsers();
+            }
+        });
+
+        // Замена файла в сообщении через WebSocket
+        async function replaceFileViaWebSocket(messageId, file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                
+                reader.onload = async function(e) {
+                    const base64Content = e.target.result.split(',')[1]; // Убираем префикс data:image/jpeg;base64,
+                    
+                    const message = {
+                        type: 'replace_file',
+                        chat_id: currentChat,
+                        message_id: parseInt(messageId),
+                        file_data: {
+                            filename: file.name,
+                            content_type: file.type,
+                            content: base64Content,
+                            size: file.size
+                        }
+                    };
+                    
+                    if (websocket && websocket.readyState === WebSocket.OPEN) {
+                        websocket.send(JSON.stringify(message));
+                        
+                        // Ждем подтверждения
+                        const timeout = setTimeout(() => {
+                            reject(new Error('Timeout waiting for file replace confirmation'));
+                        }, 30000);
+                        
+                        // Обработчик ответа будет в handleWebSocketMessage
+                        resolve({ success: true, message: 'File replace request sent' });
+                    } else {
+                        reject(new Error('WebSocket not connected'));
+                    }
+                };
+                
+                reader.onerror = function(error) {
+                    reject(error);
+                };
+                
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        // Инициализация дашборда
+        function initializeDashboard() {
+            document.title = `Margelet - ${currentUser.username}`;
+            const theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            
+            // Показываем индикатор загрузки вместо баннера
+            showChatLoadingIndicator();
+        }
+
+        // Показать индикатор загрузки чата
+        function showChatLoadingIndicator() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = `
+                <div class="text-center py-5">
+                    <div class="loading mx-auto"></div>
+                    <p class="mt-3 text-muted">Загрузка вашего последнего чата...</p>
+                </div>
+            `;
+        }
+        
+        // Проверка последнего активного чата
+        async function checkLastActiveChat() {
+            try {
+                const response = await apiRequest('/api/user/last-chat');
+                if (response && response.ok) {
+                    const data = await response.json();
+                    
+                    if (data.has_last_chat && data.chat_id) {
+                        console.log('Found last active chat:', data.chat_id, data.chat_title);
+                        
+                        // Проверяем, существует ли чат в списке
+                        const chatExists = document.querySelector(`.chat-item[data-chat-id="${data.chat_id}"]`);
+                        
+                        if (chatExists) {
+                            // Если чат есть в списке, выбираем его
+                            await selectChat(data.chat_id, data.chat_title);
+                        } else {
+                            // Если чата нет в списке, создаем его виртуально
+                            await createVirtualChat(data.chat_id, data.chat_title);
+                        }
+                    } else {
+                        console.log('No last active chat found');
+                        // Если нет последнего чата, показываем баннер
+                        showNoChatSelected();
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking last active chat:', error);
+                showNoChatSelected();
+            }
+        }
+        
+        // Создание виртуального чата (если его нет в списке)
+        function createVirtualChat(chatId, chatTitle) {
+            // Добавляем чат в список виртуально
+            const container = document.getElementById('chats-list');
+            
+            // Проверяем, есть ли уже такой чат
+            if (document.querySelector(`.chat-item[data-chat-id="${chatId}"]`)) {
+                selectChat(chatId, chatTitle);
+                return;
+            }
+            
+            // Создаем элемент чата
+            const chatElement = document.createElement('div');
+            chatElement.className = 'chat-item active';
+            chatElement.dataset.chatId = chatId;
+            
+            const lastMessageTime = new Date().toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            chatElement.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <div class="chat-avatar me-3">
+                        ${chatTitle.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong class="d-block">${escapeHtml(chatTitle)}</strong>
+                                <small class="text-muted text-truncate d-block" style="max-width: 200px;">
+                                    Последнее сообщение
+                                </small>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted d-block">${lastMessageTime}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            chatElement.addEventListener('click', () => selectChat(chatId, chatTitle));
+            
+            // Добавляем в начало списка
+            if (container.children.length > 0) {
+                container.insertBefore(chatElement, container.firstChild);
+            } else {
+                container.appendChild(chatElement);
+            }
+            
+            // Выбираем чат
+            selectChat(chatId, chatTitle);
+        }
+        
+        // Показать заглушку "выберите чат"
+        function showNoChatSelected() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = `
+                <div class="no-chat-selected">
+                    <div class="no-chat-icon">
+                        <i class="fas fa-comment-slash"></i>
+                    </div>
+                    <h4 class="mb-3">Добро пожаловать в Margelet! 👋</h4>
+                    <p class="mb-4">У вас пока нет сообщений. Выберите чат из списка слева или создайте новый, чтобы начать общение.</p>
+                    <div class="row g-2">
+                        <div class="col-12 col-md-6">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-robot fa-2x text-primary mb-3"></i>
+                                    <h6>Чат с ботом</h6>
+                                    <p class="small text-muted">Общайтесь с интеллектуальным ботом</p>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="createBotChat()">
+                                        Начать
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-users fa-2x text-success mb-3"></i>
+                                    <h6>Групповой чат</h6>
+                                    <p class="small text-muted">Создайте группу для общения</p>
+                                    <button class="btn btn-sm btn-outline-success" onclick="createGroupChat()">
+                                    <button class="btn btn-sm btn-outline-success" onclick="createGroupChat()">
+                                        Создать
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            document.getElementById('send-btn').addEventListener('click', sendMessage);
+            
+            const messageInput = document.getElementById('message-input');
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            messageInput.addEventListener('input', function() {
+                sendTypingStatus(true);
+                
+                clearTimeout(this.typingTimer);
+                this.typingTimer = setTimeout(() => {
+                    sendTypingStatus(false);
+                }, 1000);
+            });
+            
+            document.getElementById('attach-btn').addEventListener('click', showAttachMenu);
+            document.getElementById('new-chat-btn').addEventListener('click', createNewChat);
+            document.getElementById('search-chats').addEventListener('input', searchChats);
+            document.getElementById('toggle-sidebar').addEventListener('click', function() {
+                document.getElementById('chat-sidebar').classList.toggle('active');
+            });
+            
+            document.getElementById('chat-info-btn').addEventListener('click', showChatInfo);
+            document.getElementById('clear-chat-btn').addEventListener('click', clearChatHistory);
+			document.getElementById('restore-chat-btn')?.addEventListener('click', restoreChat);
+            document.getElementById('export-chat-btn').addEventListener('click', exportChat);
+			
+			// Обработчик для кнопки выхода
+			document.getElementById('logout-btn').addEventListener('click', async function(e) {
+                e.preventDefault();
+                await logout();
+            });				
+            
+            window.addEventListener('resize', handleResize);
+            
+            // ========== ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ ДЛЯ ЗАКРЫТИЯ КОНТЕКСТНОГО МЕНЮ ==========
+            // Закрываем контекстное меню при клике в любом месте
+            document.addEventListener('click', function(e) {
+                const menu = document.getElementById('active-context-menu');
+                if (menu && !menu.contains(e.target)) {
+                    menu.remove();
+                }
+            });
+            
+            // Закрываем контекстное меню при касании в любом месте (для мобильных)
+            document.addEventListener('touchstart', function(e) {
+                const menu = document.getElementById('active-context-menu');
+                if (menu && !menu.contains(e.target)) {
+                    menu.remove();
+                }
+            });
+            
+            // Закрываем контекстное меню при прокрутке
+            document.addEventListener('scroll', function() {
+                const menu = document.getElementById('active-context-menu');
+                if (menu) {
+                    menu.remove();
+                }
+            }, true); // Используем capturing phase чтобы поймать событие до того, как оно дойдет до других элементов
+            
+            // Закрываем контекстное меню при изменении размера окна
+            window.addEventListener('resize', function() {
+                const menu = document.getElementById('active-context-menu');
+                if (menu) {
+                    menu.remove();
+                }
+            });
+            
+            // Закрываем контекстное меню при нажатии Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    const menu = document.getElementById('active-context-menu');
+                    if (menu) {
+                        menu.remove();
+                    }
+                }
+            });
+        }
+        
+        // Настройка авторазмера textarea
+        function setupAutoResize() {
+            const textarea = document.getElementById('message-input');
+            
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+            
+            document.getElementById('send-btn').addEventListener('click', function() {
+                textarea.style.height = 'auto';
+            });
+        }
+        
+        // Подключение WebSocket
+        function connectWebSocket() {
+            const token = localStorage.getItem('auth_token');
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `{{ ws_url }}?token=${token}`;
+            
+            websocket = new WebSocket(wsUrl);
+            
+            websocket.onopen = function() {
+                console.log('WebSocket connected');
+                connectionRetries = 0;
+                updateConnectionStatus(true);
+                
+                // Подписываемся на общий чат
+                subscribeToChat(999999);
+                
+                // Подписываемся на текущий чат, если он есть
+                if (currentChat) {
+                    subscribeToChat(currentChat);
+                }
+            };
+            
+            websocket.onclose = function(event) {
+                console.log('WebSocket disconnected:', event.code, event.reason);
+                updateConnectionStatus(false);
+                
+                if (connectionRetries < maxRetries) {
+                    connectionRetries++;
+                    const delay = Math.min(1000 * Math.pow(2, connectionRetries), 30000);
+                    
+                    console.log(`Reconnecting in ${delay}ms...`);
+                    setTimeout(connectWebSocket, delay);
+                }
+            };
+            
+            websocket.onerror = function(error) {
+                console.error('WebSocket error:', error);
+            };
+            
+            websocket.onmessage = function(event) {
+                try {
+                    const message = JSON.parse(event.data);
+                    console.log('WebSocket message received:', message);
+                    handleWebSocketMessage(message);
+                } catch (error) {
+                    console.error('Error parsing WebSocket message:', error);
+                }
+            };
+        }
+        
+        // Обновление статуса подключения
+        function updateConnectionStatus(connected) {
+            const statusElement = document.querySelector('.chat-status');
+            if (statusElement && !currentChat) {
+                statusElement.textContent = connected ? 
+                    'Подключено к серверу' : 
+                    'Отключено от сервера';
+            }
+        }
+
+        // Обновление счетчика непрочитанных для конкретного чата
+        function updateUnreadCountForChat(chatId) {
+            // Находим элемент чата в списке
+            const chatItem = document.querySelector(`.chat-item[data-chat-id="${chatId}"]`);
+            if (!chatItem) return;
+            
+            // Увеличиваем счетчик непрочитанных
+            const badgeContainer = chatItem.querySelector('.text-end');
+            if (badgeContainer) {
+                // Проверяем, есть ли уже бейдж
+                let badge = badgeContainer.querySelector('.unread-badge');
+                if (badge) {
+                    // Увеличиваем счетчик
+                    const currentCount = parseInt(badge.textContent) || 0;
+                    badge.textContent = currentCount + 1;
+                } else {
+                    // Создаем новый бейдж
+                    badge = document.createElement('span');
+                    badge.className = 'unread-badge';
+                    badge.textContent = '1';
+                    badgeContainer.appendChild(badge);
+                }
+            }
+            
+            // Обновляем последнее сообщение в списке чатов
+            const lastMessageElement = chatItem.querySelector('small.text-truncate');
+            if (lastMessageElement) {
+                lastMessageElement.textContent = 'Новое сообщение...';
+            }
+            
+            // Перемещаем чат вверх списка
+            const container = document.getElementById('chats-list');
+            if (container && chatItem.parentNode === container) {
+                container.insertBefore(chatItem, container.firstChild);
+            }
+        }
+        
+		// Обработка сообщений WebSocket
+		function handleWebSocketMessage(message) {
+			console.log('WebSocket message received:', message);
+			
+			switch (message.type) {
+				case 'message_response':
+					console.log('Message response received:', message);
+					if (message.chat_id === currentChat) {
+						// Проверяем, есть ли уже сообщение с таким ID
+						const existingMessage = document.querySelector(`[data-message-id="${message.message_id}"]`);
+						
+						if (!existingMessage) {
+							// Если сообщения нет, добавляем новое
+							appendMessage(message);
+						} else {
+							console.log('Message already exists, skipping');
+						}
+					} else {
+						updateUnreadCountForChat(message.chat_id);
+					}
+					break;
+					
+				case 'bot_response':
+					console.log('Bot response received:', message);
+					if (message.chat_id === currentChat) {
+						// Добавляем ответ бота (включая inline клавиатуру)
+						appendMessage(message);
+						
+						// НЕ ПОКАЗЫВАЕМ всплывающую клавиатуру
+						// Клавиатура появляется ТОЛЬКО по кнопке вызова
+					}
+					break;
+					
+				case 'message_edited':
+					console.log('Message edited received:', message);
+					// Обновляем сообщение в интерфейсе для ВСЕХ пользователей
+					updateEditedMessage(message.chat_id, message.message_id, message.new_text, message.edited_at);
+					break;
+					
+				case 'message_deleted':
+					console.log('Message deleted received:', message);
+					// Помечаем сообщение как удаленное для ВСЕХ пользователей
+					markMessageAsDeleted(message.chat_id, message.message_id);
+					break;
+					
+				case 'message_file_replaced':
+					console.log('File replaced message received:', message);
+					console.log('Current chat:', currentChat, 'Message chat:', message.chat_id);
+					
+					// Обновляем файл в сообщении
+					updateMessageFile(message.chat_id, message.message_id, message);
+					
+					// Удаляем прогресс-бар, если он еще есть
+					const progressDiv = document.getElementById('upload-progress');
+					if (progressDiv) progressDiv.remove();
+					break;
+					
+				case 'message_file_deleted':
+					console.log('File deleted message received:', message);
+					// Удаляем файл из сообщения
+					if (message.chat_id === currentChat) {
+						removeFileFromMessage(message.chat_id, message.message_id, message.new_text);
+					}
+					break;
+					
+				case 'user_typing':
+					if (message.chat_id === currentChat && message.user_id !== currentUser.id) {
+						showTypingIndicator(message.username);
+					}
+					break;
+					
+				case 'system':
+					if (currentUser.is_admin) {
+						showSystemNotification(message.message);
+					}
+					break;
+					
+				case 'connection_established':
+					console.log('WebSocket connection established silently');
+					break;
+					
+				case 'subscription':
+					console.log(`Subscribed to chat ${message.chat_id}: ${message.status}`);
+					break;
+					
+				case 'error':
+					showError(message.message || 'Произошла ошибка');
+					break;
+					
+				case 'pong':
+					break;
+					
+				default:
+					console.log('Unknown message type:', message.type);
+			}
+		}
+
+        // Обновление файла в сообщении
+        function updateMessageFile(chatId, messageId, messageData) {
+            // Проверяем, что сообщение относится к текущему чату
+            if (chatId !== currentChat) {
+                console.log('Message file update for different chat, ignoring');
+                return;
+            }
+            
+            const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (!messageElement) {
+                console.log('Message element not found for ID:', messageId);
+                return;
+            }
+            
+            // Сохраняем информацию об отправителе
+            const senderElement = messageElement.querySelector('.message-sender');
+            const avatarElement = messageElement.querySelector('.message-avatar');
+            const isOutgoing = messageElement.classList.contains('outgoing');
+            
+            // Сохраняем время, если есть
+            let timeHtml = '';
+            const timeElement = messageElement.querySelector('.message-time');
+            if (timeElement) {
+                timeHtml = timeElement.outerHTML;
+            }
+            
+            // Создаем новое сообщение с файлом
+            const fileMessage = {
+                message_type: messageData.new_message_type,
+                file_url: messageData.new_file_url,
+                file_name: messageData.new_file_name,
+                file_size: messageData.new_file_size,
+                text: messageData.new_text
+            };
+            
+            // Создаем новый bubble
+            const newBubble = document.createElement('div');
+            newBubble.className = 'message-bubble';
+            
+            if (messageData.new_message_type === 'text') {
+                newBubble.innerHTML = `<div class="message-text">${escapeHtml(messageData.new_text)}</div>`;
+            } else {
+                newBubble.innerHTML = renderFileMessage(fileMessage);
+            }
+            
+            // Полностью пересоздаем сообщение
+            messageElement.innerHTML = '';
+            
+            // Восстанавливаем структуру сообщения
+            const messageRow = document.createElement('div');
+            messageRow.className = 'message-row';
+            
+            // Аватар для входящих сообщений
+            if (!isOutgoing && avatarElement) {
+                const avatarClone = avatarElement.cloneNode(true);
+                messageRow.appendChild(avatarClone);
+            }
+            
+            // Контейнер для контента
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            // Добавляем отправителя для входящих
+            if (!isOutgoing && senderElement) {
+                const senderClone = senderElement.cloneNode(true);
+                contentDiv.appendChild(senderClone);
+            }
+            
+            // Добавляем bubble
+            contentDiv.appendChild(newBubble);
+            
+            // Добавляем время с индикатором редактирования
+            if (timeHtml) {
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = timeHtml;
+                const timeClone = tempDiv.firstChild;
+                
+                // Добавляем индикатор редактирования, если его нет
+                if (!timeClone.querySelector('.edited-indicator')) {
+                    const editedSpan = document.createElement('span');
+                    editedSpan.className = 'edited-indicator ms-1';
+                    editedSpan.innerHTML = '<i class="fas fa-pencil-alt" style="font-size: 9px;" title="Файл изменен"></i>';
+                    timeClone.appendChild(editedSpan);
+                }
+                contentDiv.appendChild(timeClone);
+            } else {
+                const newTime = document.createElement('div');
+                newTime.className = 'message-time';
+                newTime.innerHTML = new Date().toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) + '<span class="edited-indicator ms-1"><i class="fas fa-pencil-alt" style="font-size: 9px;" title="Файл изменен"></i></span>';
+                contentDiv.appendChild(newTime);
+            }
+            
+            messageRow.appendChild(contentDiv);
+            
+            // Аватар для исходящих сообщений
+            if (isOutgoing && avatarElement) {
+                const avatarClone = avatarElement.cloneNode(true);
+                messageRow.appendChild(avatarClone);
+            }
+            
+            messageElement.appendChild(messageRow);
+            
+            // Обновляем классы
+            messageElement.classList.remove('outgoing', 'incoming');
+            messageElement.classList.add(isOutgoing ? 'outgoing' : 'incoming');
+            
+            console.log('Message file updated successfully for chat:', chatId);
+        }
+        
+        // Удаление файла из сообщения
+        function removeFileFromMessage(chatId, messageId, newText) {
+            if (chatId !== currentChat) return;
+            
+            const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (!messageElement) return;
+            
+            // Находим контейнер для сообщения
+            const bubbleElement = messageElement.querySelector('.message-bubble');
+            const contentElement = messageElement.querySelector('.message-content');
+            const timeElement = messageElement.querySelector('.message-time');
+            
+            if (!bubbleElement || !contentElement) return;
+            
+            // Сохраняем информацию об отправителе
+            const senderElement = messageElement.querySelector('.message-sender');
+            const avatarElement = messageElement.querySelector('.message-avatar');
+            const isOutgoing = messageElement.classList.contains('outgoing');
+            
+            // Заменяем содержимое
+            messageElement.innerHTML = '';
+            
+            // Восстанавливаем аватар
+            if (avatarElement && !isOutgoing) {
+                const avatarClone = avatarElement.cloneNode(true);
+                messageElement.appendChild(avatarClone);
+            }
+            
+            // Создаем новый content div
+            const newContentDiv = document.createElement('div');
+            newContentDiv.className = 'message-content';
+            
+            // Добавляем отправителя
+            if (senderElement && !isOutgoing) {
+                newContentDiv.appendChild(senderElement.cloneNode(true));
+            }
+            
+            // Создаем новый bubble с текстом
+            const newBubble = document.createElement('div');
+            newBubble.className = 'message-bubble';
+            newBubble.innerHTML = `<div class="message-text">${escapeHtml(newText || '🗑️ Файл удален')}</div>`;
+            newContentDiv.appendChild(newBubble);
+            
+            // Добавляем время
+            if (timeElement) {
+                const timeClone = timeElement.cloneNode(true);
+                // Добавляем индикатор редактирования
+                if (!timeClone.querySelector('.edited-indicator')) {
+                    const editedSpan = document.createElement('span');
+                    editedSpan.className = 'edited-indicator ms-1';
+                    editedSpan.innerHTML = '<i class="fas fa-pencil-alt" style="font-size: 9px;" title="Файл удален"></i>';
+                    timeClone.appendChild(editedSpan);
+                }
+                newContentDiv.appendChild(timeClone);
+            } else {
+                const newTime = document.createElement('div');
+                newTime.className = 'message-time';
+                newTime.innerHTML = new Date().toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) + '<span class="edited-indicator ms-1"><i class="fas fa-pencil-alt" style="font-size: 9px;" title="Файл удален"></i></span>';
+                newContentDiv.appendChild(newTime);
+            }
+            
+            messageElement.appendChild(newContentDiv);
+            
+            // Добавляем аватар для исходящих
+            if (isOutgoing && avatarElement) {
+                const avatarClone = avatarElement.cloneNode(true);
+                messageElement.appendChild(avatarClone);
+            }
+            
+            // Закрываем контекстное меню
+            closeContextMenu();
+        }
+
+        // Обновление отредактированного сообщения
+        function updateEditedMessage(chatId, messageId, newText, editedAt) {
+            if (chatId !== currentChat) return;
+            
+            const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (!messageElement) return;
+            
+            const textElement = messageElement.querySelector('.message-text');
+            if (textElement) {
+                textElement.textContent = newText;
+            }
+            
+            // Добавляем индикатор редактирования
+            const timeElement = messageElement.querySelector('.message-time');
+            if (timeElement) {
+                // Проверяем, есть ли уже индикатор редактирования
+                if (!timeElement.querySelector('.edited-indicator')) {
+                    const editedSpan = document.createElement('span');
+                    editedSpan.className = 'edited-indicator ms-1';
+                    editedSpan.innerHTML = '<i class="fas fa-pencil-alt" style="font-size: 9px;" title="Отредактировано"></i>';
+                    timeElement.appendChild(editedSpan);
+                }
+            }
+            
+            // Закрываем контекстное меню, если оно открыто
+            closeContextMenu();
+        }
+        
+        // Пометить сообщение как удаленное
+        function markMessageAsDeleted(chatId, messageId) {
+            if (chatId !== currentChat) return;
+            
+            const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (!messageElement) return;
+            
+            // Сохраняем информацию об отправителе
+            const senderElement = messageElement.querySelector('.message-sender');
+            const avatarElement = messageElement.querySelector('.message-avatar');
+            const isOutgoing = messageElement.classList.contains('outgoing');
+            
+            // Сохраняем текст отправителя
+            let senderText = '';
+            if (senderElement) {
+                senderText = senderElement.textContent;
+            } else if (!isOutgoing && avatarElement) {
+                // Для входящих сообщений без явного sender, используем первую букву аватара
+                senderText = 'Пользователь';
+            }
+            
+            // Сохраняем аватар
+            let avatarHtml = '';
+            if (avatarElement) {
+                avatarHtml = avatarElement.outerHTML;
+            }
+            
+            // Сохраняем время
+            const timeElement = messageElement.querySelector('.message-time');
+            const timeHtml = timeElement ? timeElement.outerHTML : '';
+            
+            // Меняем классы
+            messageElement.classList.add('message-deleted');
+            
+            // Удаляем все содержимое сообщения
+            messageElement.innerHTML = '';
+            
+            // Восстанавливаем аватар если был
+            if (avatarHtml && !isOutgoing) {
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = avatarHtml;
+                messageElement.appendChild(tempDiv.firstChild);
+            }
+            
+            // Создаем контейнер для контента
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            // Добавляем отправителя если был
+            if (senderText && !isOutgoing) {
+                const newSender = document.createElement('div');
+                newSender.className = 'message-sender';
+                newSender.textContent = senderText;
+                contentDiv.appendChild(newSender);
+            }
+            
+            // Добавляем удаленное сообщение
+            const newBubble = document.createElement('div');
+            newBubble.className = 'message-bubble deleted-message';
+            newBubble.innerHTML = '<div class="message-text">🚫 Сообщение удалено</div>';
+            contentDiv.appendChild(newBubble);
+            
+            // Добавляем время
+            if (timeHtml) {
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = timeHtml;
+                contentDiv.appendChild(tempDiv.firstChild);
+            } else {
+                const newTime = document.createElement('div');
+                newTime.className = 'message-time';
+                newTime.textContent = new Date().toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                contentDiv.appendChild(newTime);
+            }
+            
+            messageElement.appendChild(contentDiv);
+            
+            // Добавляем аватар для исходящих сообщений
+            if (isOutgoing && avatarHtml) {
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = avatarHtml;
+                messageElement.appendChild(tempDiv.firstChild);
+            }
+            
+            // Добавляем индикатор, кто удалил
+            const deletedInfo = document.createElement('div');
+            deletedInfo.className = 'deleted-info';
+            deletedInfo.innerHTML = '<small class="text-muted"><i class="fas fa-shield-alt"></i> Удалено</small>';
+            messageElement.appendChild(deletedInfo);
+            
+            // Закрываем контекстное меню, если оно открыто
+            closeContextMenu();
+        }
+
+        // Замена файла в сообщении
+        async function replaceFile(messageId) {
+            // Сначала закрываем меню
+            closeContextMenu();
+            
+            // Создаем input для выбора файла
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt';
+            input.style.display = 'none';
+            
+            input.onchange = async function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                if (!confirm('Заменить файл в этом сообщении?')) {
+                    return;
+                }
+                
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                // Показываем прогресс загрузки
+                showUploadProgress(file.name, 0);
+                
+                try {
+                    const token = localStorage.getItem('auth_token');
+                    
+                    // Используем fetch вместо XMLHttpRequest для простоты
+                    const response = await fetch(`/api/chat/${currentChat}/message/${messageId}/file`, {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: formData
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        showUploadProgress(file.name, 100);
+                        showSystemNotification('Файл успешно заменен');
+                        // Сообщение обновится через WebSocket
+                    } else {
+                        let errorMsg = 'Ошибка замены файла';
+                        try {
+                            const error = await response.json();
+                            errorMsg = error.detail || errorMsg;
+                        } catch (e) {
+                            // Игнорируем
+                        }
+                        showError(errorMsg);
+                        showUploadProgress(file.name, 0);
+                    }
+                } catch (error) {
+                    console.error('Error replacing file:', error);
+                    showError('Ошибка замены файла');
+                    showUploadProgress(file.name, 0);
+                }
+            };
+            
+            document.body.appendChild(input);
+            input.click();
+            setTimeout(() => input.remove(), 1000);
+        }
+        
+        // Удаление файла из сообщения
+        async function removeFile(messageId) {
+            // Сначала закрываем меню
+            closeContextMenu();
+            
+            if (!confirm('Удалить файл из этого сообщения? Сообщение станет текстовым.')) {
+                return;
+            }
+            
+            // Показываем индикатор загрузки
+            const loadingToast = document.createElement('div');
+            loadingToast.className = 'position-fixed top-0 end-0 p-3';
+            loadingToast.style.zIndex = '9999';
+            loadingToast.innerHTML = `
+                <div class="toast show" role="alert">
+                    <div class="toast-header bg-info text-white">
+                        <i class="fas fa-spinner fa-spin me-2"></i>
+                        <strong class="me-auto">Удаление файла</strong>
+                    </div>
+                    <div class="toast-body">
+                        Пожалуйста, подождите...
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(loadingToast);
+            
+            try {
+                const token = localStorage.getItem('auth_token');
+                const response = await fetch(`/api/chat/${currentChat}/message/${messageId}/file`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                // Удаляем индикатор загрузки
+                loadingToast.remove();
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showSystemNotification(data.message || 'Файл удален из сообщения');
+                    // Сообщение обновится через WebSocket
+                } else {
+                    let errorMsg = 'Ошибка удаления файла';
+                    try {
+                        const error = await response.json();
+                        errorMsg = error.detail || errorMsg;
+                    } catch (e) {
+                        // Игнорируем
+                    }
+                    showError(errorMsg);
+                }
+            } catch (error) {
+                console.error('Error removing file:', error);
+                loadingToast.remove();
+                showError('Ошибка удаления файла');
+            }
+        }
+
+        // Показать контекстное меню для сообщения
+        function showMessageContextMenu(event, messageElement, messageData) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            console.log('Context menu called for message:', messageData);
+            
+            // Удаляем существующее контекстное меню
+            const existingMenu = document.querySelector('.message-context-menu');
+            if (existingMenu) existingMenu.remove();
+            
+            // Проверяем, может ли пользователь редактировать/удалять это сообщение
+            // Для удаленных сообщений (message_type === 'deleted') ничего не показываем
+            const isDeleted = messageData.message_type === 'deleted' || 
+                              messageElement.classList.contains('message-deleted') ||
+                              messageElement.querySelector('.deleted-message');
+            
+            if (isDeleted) {
+                console.log('Message is deleted, skipping');
+                return;
+            }
+            
+            // Проверяем тип сообщения
+            const isFileMessage = ['photo', 'video', 'audio', 'document'].includes(messageData.message_type);
+            const isTextMessage = messageData.message_type === 'text' || !messageData.message_type;
+            
+            console.log('Message type:', messageData.message_type, 'isFileMessage:', isFileMessage, 'isTextMessage:', isTextMessage);
+            
+            // Только автор может редактировать/удалять
+            const canEdit = messageData.user_id === currentUser.id && !isDeleted;
+            const canDelete = messageData.user_id === currentUser.id && !isDeleted;
+            
+            console.log('canEdit:', canEdit, 'canDelete:', canDelete, 'currentUser.id:', currentUser.id, 'message.user_id:', messageData.user_id);
+            
+            // Показываем меню только если есть действия
+            if (!canEdit && !canDelete) {
+                console.log('No actions available');
+                return;
+            }
+            
+            // Получаем координаты события
+            let clickX, clickY;
+            
+            if (event.touches) {
+                // Для touch-событий
+                clickX = event.touches[0].clientX;
+                clickY = event.touches[0].clientY;
+            } else {
+                // Для mouse-событий
+                clickX = event.clientX;
+                clickY = event.clientY;
+            }
+            
+            // Создаем меню
+            const menu = document.createElement('div');
+            menu.className = 'message-context-menu';
+            menu.id = 'active-context-menu';
+            
+            // Добавляем стили для меню
+            const style = document.createElement('style');
+            style.textContent = `
+                .message-context-menu {
+                    position: fixed;
+                    background-color: var(--secondary-color);
+                    border: 1px solid var(--border-color);
+                    border-radius: 8px;
+                    box-shadow: 0 4px 20px var(--shadow-color);
+                    padding: 8px 0;
+                    z-index: 10000;
+                    min-width: 200px;
+                    animation: fadeIn 0.2s ease-out;
+                }
+                
+                .context-menu-item {
+                    padding: 12px 20px;
+                    cursor: pointer;
+                    transition: background-color 0.2s;
+                    color: var(--text-color);
+                    font-size: 15px;
+                    display: flex;
+                    align-items: center;
+                }
+                
+                .context-menu-item i {
+                    width: 20px;
+                    margin-right: 12px;
+                    font-size: 16px;
+                }
+                
+                .context-menu-item:hover {
+                    background-color: var(--hover-color);
+                }
+                
+                .context-menu-item.text-danger:hover {
+                    background-color: rgba(220, 53, 69, 0.1);
+                }
+                
+                .context-menu-item.text-danger i {
+                    color: var(--danger-color);
+                }
+                
+                .message-deleted {
+                    pointer-events: none;
+                    opacity: 0.7;
+                }
+                
+                .deleted-message {
+                    background-color: var(--border-color) !important;
+                }
+                
+                .deleted-message .message-text {
+                    font-style: italic;
+                    color: var(--text-muted);
+                }
+                
+                .edited-indicator {
+                    color: var(--text-muted);
+                    margin-left: 4px;
+                    font-size: 9px;
+                }
+                
+                @keyframes fadeIn {
+                    from {
+                        opacity: 0;
+                        transform: scale(0.95);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: scale(1);
+                    }
+                }
+                
+                /* Адаптация для мобильных */
+                @media (max-width: 768px) {
+                    .message-context-menu {
+                        position: fixed !important;
+                        top: auto !important;
+                        bottom: 80px !important;
+                        left: 10px !important;
+                        right: 10px !important;
+                        width: auto !important;
+                        min-width: auto !important;
+                        max-width: none !important;
+                    }
+                    
+                    .context-menu-item {
+                        padding: 15px 20px;
+                        font-size: 16px;
+                    }
+                }
+            `;
+            
+            document.head.appendChild(style);
+            
+            let menuHtml = '';
+            
+            // Для текстовых сообщений - редактирование текста
+            if (canEdit && isTextMessage) {
+                menuHtml += `
+                    <div class="context-menu-item" onclick="editMessage('${messageData.message_id}'); closeContextMenu();">
+                        <i class="fas fa-edit"></i> Редактировать текст
+                    </div>
+                `;
+            }
+            
+            // Для файловых сообщений - замена файла
+            if (canEdit && isFileMessage) {
+                menuHtml += `
+                    <div class="context-menu-item" onclick="replaceFile('${messageData.message_id}'); closeContextMenu();">
+                        <i class="fas fa-file-upload"></i> Заменить файл
+                    </div>
+                `;
+            }
+            
+            // Добавляем разделитель, если есть пункты меню и есть удаление
+            if (menuHtml && canDelete) {
+                menuHtml += `<hr class="dropdown-divider">`;
+            }
+            
+            // Удаление всего сообщения (доступно для всех типов)
+            if (canDelete) {
+                menuHtml += `
+                    <div class="context-menu-item text-danger" onclick="deleteMessage('${messageData.message_id}'); closeContextMenu();">
+                        <i class="fas fa-trash-alt"></i> Удалить сообщение
+                    </div>
+                `;
+            }
+            
+            console.log('Menu HTML:', menuHtml);
+            
+            // Если нет пунктов меню, выходим
+            if (!menuHtml) {
+                console.log('No menu items');
+                return;
+            }
+            
+            menu.innerHTML = menuHtml;
+            
+            // Позиционируем меню
+            document.body.appendChild(menu);
+            
+            // Получаем размеры меню
+            const menuWidth = menu.offsetWidth;
+            const menuHeight = menu.offsetHeight;
+            
+            // Проверяем границы экрана
+            let left = clickX;
+            let top = clickY;
+            
+            // По горизонтали
+            if (left + menuWidth > window.innerWidth) {
+                left = window.innerWidth - menuWidth - 10;
+            }
+            if (left < 10) {
+                left = 10;
+            }
+            
+            // По вертикали
+            if (top + menuHeight > window.innerHeight) {
+                top = window.innerHeight - menuHeight - 10;
+            }
+            if (top < 10) {
+                top = 10;
+            }
+            
+            menu.style.left = left + 'px';
+            menu.style.top = top + 'px';
+            
+            console.log('Menu displayed at:', left, top);
+            
+            // Закрытие меню при клике вне его
+            const closeMenu = (e) => {
+                if (!menu.contains(e.target)) {
+                    menu.remove();
+                    document.removeEventListener('click', closeMenu);
+                    document.removeEventListener('touchstart', closeMenu);
+                }
+            };
+            
+            setTimeout(() => {
+                document.addEventListener('click', closeMenu);
+                document.addEventListener('touchstart', closeMenu);
+            }, 100);
+        }
+
+        // Закрыть контекстное меню
+        function closeContextMenu() {
+            const menu = document.getElementById('active-context-menu');
+            if (menu) {
+                menu.remove();
+            }
+        }
+        
+        // Удаление сообщения
+        async function deleteMessage(messageId) {
+            console.log('deleteMessage called with messageId:', messageId);
+            console.log('currentChat:', currentChat);
+            
+            // Сначала закрываем меню
+            closeContextMenu();
+            
+            if (!confirm('Вы уверены, что хотите удалить это сообщение?')) {
+                return;
+            }
+            
+            // Находим элемент сообщения для оптимистичного обновления
+            const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
+            
+            try {
+                // Отправляем через WebSocket
+                if (websocket && websocket.readyState === WebSocket.OPEN) {
+                    console.log('Sending delete_message via WebSocket');
+                    websocket.send(JSON.stringify({
+                        type: 'delete_message',
+                        chat_id: currentChat,
+                        message_id: parseInt(messageId)
+                    }));
+                    
+                    // Оптимистичное обновление UI - сразу помечаем как удаленное
+                    if (messageElement) {
+                        markMessageAsDeleted(currentChat, messageId);
+                    }
+                    
+                } else {
+                    // Отправляем через REST API, если WebSocket не доступен
+                    console.log('Sending delete_message via REST API');
+                    const response = await apiRequest(`/api/chat/${currentChat}/message/${messageId}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    console.log('Delete message response status:', response.status);
+                    
+                    if (response && response.ok) {
+                        // Оптимистичное обновление UI
+                        if (messageElement) {
+                            markMessageAsDeleted(currentChat, messageId);
+                        }
+                    } else {
+                        const errorData = await response.json();
+                        showError(errorData.detail || 'Ошибка удаления сообщения');
+                    }
+                }
+            } catch (error) {
+                console.error('Error deleting message:', error);
+                showError('Ошибка удаления сообщения: ' + error.message);
+            }
+        }
+
+        // Редактирование сообщения
+        async function editMessage(messageId) {
+            // Сначала закрываем меню
+            closeContextMenu();
+            
+            const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (!messageElement) {
+                console.error('Message element not found for ID:', messageId);
+                return;
+            }
+            
+            const textElement = messageElement.querySelector('.message-text');
+            const currentText = textElement ? textElement.textContent : '';
+            
+            // Создаем форму для редактирования
+            const newText = prompt('Редактирование сообщения:', currentText);
+            
+            if (newText === null) return; // Отмена
+            if (newText.trim() === '') {
+                showError('Сообщение не может быть пустым');
+                return;
+            }
+            if (newText === currentText) return; // Ничего не изменилось
+            
+            try {
+                // Отправляем через WebSocket
+                if (websocket && websocket.readyState === WebSocket.OPEN) {
+                    console.log('Sending edit_message via WebSocket:', {
+                        type: 'edit_message',
+                        chat_id: currentChat,
+                        message_id: parseInt(messageId),
+                        text: newText.trim()
+                    });
+                    
+                    websocket.send(JSON.stringify({
+                        type: 'edit_message',
+                        chat_id: currentChat,
+                        message_id: parseInt(messageId),
+                        text: newText.trim()
+                    }));
+                    
+                    // Оптимистичное обновление UI
+                    if (textElement) {
+                        textElement.textContent = newText.trim();
+                    }
+                    
+                    // Добавляем индикатор редактирования
+                    const timeElement = messageElement.querySelector('.message-time');
+                    if (timeElement && !timeElement.querySelector('.edited-indicator')) {
+                        const editedSpan = document.createElement('span');
+                        editedSpan.className = 'edited-indicator ms-1';
+                        editedSpan.innerHTML = '<i class="fas fa-pencil-alt" style="font-size: 9px;" title="Отредактировано"></i>';
+                        timeElement.appendChild(editedSpan);
+                    }
+                    
+                } else {
+                    // Отправляем через REST API, если WebSocket не доступен
+                    console.log('Sending edit_message via REST API');
+                    const response = await apiRequest(`/api/chat/${currentChat}/message/${messageId}`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ text: newText.trim() })
+                    });
+                    
+                    if (response && response.ok) {
+                        // Оптимистичное обновление UI
+                        if (textElement) {
+                            textElement.textContent = newText.trim();
+                        }
+                        
+                        // Добавляем индикатор редактирования
+                        const timeElement = messageElement.querySelector('.message-time');
+                        if (timeElement && !timeElement.querySelector('.edited-indicator')) {
+                            const editedSpan = document.createElement('span');
+                            editedSpan.className = 'edited-indicator ms-1';
+                            editedSpan.innerHTML = '<i class="fas fa-pencil-alt" style="font-size: 9px;" title="Отредактировано"></i>';
+                            timeElement.appendChild(editedSpan);
+                        }
+                    } else {
+                        const errorData = await response.json();
+                        showError(errorData.detail || 'Ошибка редактирования сообщения');
+                    }
+                }
+            } catch (error) {
+                console.error('Error editing message:', error);
+                showError('Ошибка редактирования сообщения: ' + error.message);
+            }
+        }
+        
+        // Отправка статуса "печатает"
+        function sendTypingStatus(isTyping) {
+            if (!websocket || websocket.readyState !== WebSocket.OPEN || !currentChat) {
+                return;
+            }
+            
+            websocket.send(JSON.stringify({
+                type: 'typing',
+                chat_id: currentChat,
+                is_typing: isTyping
+            }));
+        }
+        
+        // Показать индикатор набора текста
+        let typingTimeout;
+        function showTypingIndicator(username) {
+            const indicator = document.getElementById('typing-indicator');
+            const userSpan = document.getElementById('typing-user');
+            
+            userSpan.textContent = username;
+            indicator.style.display = 'block';
+            
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                indicator.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Загрузка списка чатов
+        async function loadChats() {
+            try {
+                const response = await apiRequest('/api/chats');
+                if (response) {
+                    const data = await response.json();
+                    renderChats(data.chats);
+                    
+                    // Сразу после загрузки списка проверяем последний чат
+                    await checkLastActiveChat();
+                }
+            } catch (error) {
+                console.error('Error loading chats:', error);
+                // В случае ошибки показываем баннер
+                showNoChatSelected();
+            }
+        }
+        
+        // Отображение списка чатов
+        function renderChats(chats) {
+            const container = document.getElementById('chats-list');
+            if (!container) return;
+            
+            chats.sort((a, b) => new Date(b.last_activity) - new Date(a.last_activity));
+            
+            if (chats.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-comments fa-2x mb-3"></i>
+                        <p>Чатов пока нет</p>
+                        <button class="btn btn-primary btn-sm mt-2" onclick="createBotChat()">
+                            Создать первый чат
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            chats.forEach(chat => {
+                const lastMessageTime = new Date(chat.last_activity).toLocaleTimeString([], { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                const isActive = chat.chat_id === currentChat;
+                
+                html += `
+                    <div class="chat-item ${isActive ? 'active' : ''}" 
+                         data-chat-id="${chat.chat_id}"
+                         onclick="selectChat(${chat.chat_id}, '${escapeHtml(chat.title)}')">
+                        <div class="d-flex align-items-center">
+                            <div class="chat-avatar me-3">
+                                ${chat.title.charAt(0).toUpperCase()}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong class="d-block">${escapeHtml(chat.title)}</strong>
+                                        <small class="text-muted text-truncate d-block" style="max-width: 200px;">
+                                            ${escapeHtml(chat.last_message || 'Нет сообщений')}
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <small class="text-muted d-block">${lastMessageTime}</small>
+                                        ${chat.unread_count > 0 ? 
+                                            `<span class="badge bg-primary rounded-pill">${chat.unread_count}</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Выбор чата
+        async function selectChat(chatId, chatTitle) {
+            currentChat = chatId;
+            currentChatInfo = { id: chatId, title: chatTitle };
+            
+            document.getElementById('current-chat-title').textContent = chatTitle;
+            document.getElementById('current-chat-status').textContent = 'онлайн';
+            
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.classList.remove('active');
+                if (parseInt(item.dataset.chatId) === chatId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Показываем индикатор загрузки сообщений
+            showMessagesLoadingIndicator();
+            
+            await loadChatMessages(chatId);
+            subscribeToChat(chatId);
+            
+            if (window.innerWidth < 768) {
+                document.getElementById('chat-sidebar').classList.remove('active');
+            }
+        }
+        
+        // Показать индикатор загрузки сообщений
+        function showMessagesLoadingIndicator() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = `
+                <div class="text-center py-5">
+                    <div class="loading mx-auto"></div>
+                    <p class="mt-3 text-muted">Загрузка сообщений...</p>
+                </div>
+            `;
+        }
+        
+        // Показать область чата
+        function showChatArea() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = '<div class="text-center py-5">Загрузка сообщений...</div>';
+            
+            document.getElementById('message-input').disabled = false;
+            document.getElementById('message-input').placeholder = 'Введите сообщение...';
+        }
+        
+        // Подписаться на обновления чата
+        function subscribeToChat(chatId) {
+            if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+                console.log('WebSocket not connected, cannot subscribe to chat', chatId);
+                return;
+            }
+            
+            console.log('Subscribing to chat:', chatId);
+            websocket.send(JSON.stringify({
+                type: 'subscribe_chat',
+                chat_id: chatId
+            }));
+        }
+        
+        // Загрузка сообщений чата
+        async function loadChatMessages(chatId) {
+            try {
+                const response = await apiRequest(`/api/chat/${chatId}/messages?limit=100`);
+                if (response) {
+                    const data = await response.json();
+                    renderMessages(data.messages);
+                }
+            } catch (error) {
+                console.error('Error loading messages:', error);
+            }
+        }
+        
+        // Отображение сообщений
+        function renderMessages(messages) {
+            const container = document.getElementById('chat-messages');
+            if (!container) return;
+            
+            if (messages.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-comment-dots fa-2x mb-3"></i>
+                        <h5>Начните общение!</h5>
+                        <p>Это начало вашего диалога. Отправьте первое сообщение.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            let lastDate = null;
+            
+            // Сортируем сообщения по времени (старые сверху, новые снизу)
+            messages.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            
+            messages.forEach(message => {
+                // УНИФИЦИРОВАННАЯ ОБРАБОТКА ВРЕМЕНИ
+                let messageDate;
+                if (message.created_at) {
+                    messageDate = new Date(message.created_at);
+                } else if (message.timestamp) {
+                    messageDate = new Date(message.timestamp);
+                } else {
+                    messageDate = new Date();
+                }
+                
+                // Проверяем, валидная ли дата
+                if (isNaN(messageDate.getTime())) {
+                    console.warn('Invalid date:', message.created_at || message.timestamp);
+                    messageDate = new Date();
+                }
+                
+                const currentDate = messageDate.toLocaleDateString();
+                
+                // Добавляем разделитель даты, если дата изменилась
+                if (currentDate !== lastDate) {
+                    html += `
+                        <div class="text-center my-3">
+                            <span class="badge bg-secondary">${formatDate(messageDate)}</span>
+                        </div>
+                    `;
+                    lastDate = currentDate;
+                }
+                
+                const isOutgoing = message.user_id === currentUser.id;
+                
+                // ОТОБРАЖАЕМ ВРЕМЯ В ЛОКАЛЬНОМ ФОРМАТЕ ПОЛЬЗОВАТЕЛЯ
+                const time = messageDate.toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                });
+                
+                // Получаем первую букву имени для аватара
+                const avatarLetter = message.username ? message.username.charAt(0).toUpperCase() : '?';
+                
+                // ВАЖНО: Используем правильный ID сообщения
+                // Сначала проверяем message_id (основной ID), потом id (альтернативный)
+                const messageId = message.message_id || message.id;
+                
+                // Проверяем, удалено ли сообщение
+                const isDeleted = message.is_deleted === true || 
+                                 message.message_type === 'deleted' || 
+                                 (message.extra_data && message.extra_data.deleted === true);
+                
+                // Проверяем, было ли сообщение отредактировано
+                const isEdited = message.updated_at && message.updated_at !== message.created_at;
+                
+                // Определяем режим парсинга и форматируем текст
+                const parseMode = message.parse_mode || 'text';
+                let messageText = message.text || '';
+                
+                if (parseMode === 'HTML') {
+                    // Для HTML не экранируем, оставляем как есть
+                    messageText = messageText;
+                } else {
+                    // Для обычного текста экранируем и заменяем переносы
+                    messageText = escapeHtml(messageText);
+                    // Заменяем \n на <br> для отображения в HTML
+                    messageText = messageText.replace(/\\n/g, '<br>').replace(/\n/g, '<br>');
+                }
+                
+                // Системное сообщение (user_id = 0)
+                if (message.user_id === 0 && !isDeleted) {
+                    html += `
+                        <div class="message system" data-message-id="${messageId}">
+                            <div class="message-bubble">
+                                <div class="message-text">${messageText}</div>
+                            </div>
+                            <div class="message-time">${time}</div>
+                        </div>
+                    `;
+                } 
+                // Удаленное сообщение
+                else if (isDeleted) {
+                    // Определяем, кто был автором сообщения
+                    let authorDisplay = '';
+                    if (message.extra_data && message.extra_data.original_author_username) {
+                        authorDisplay = escapeHtml(message.extra_data.original_author_username);
+                    } else {
+                        authorDisplay = escapeHtml(message.username || 'Пользователь');
+                    }
+                    
+                    // Определяем, кто удалил сообщение
+                    let deletedByDisplay = '';
+                    if (message.extra_data && message.extra_data.deleted_by_username) {
+                        if (message.extra_data.deleted_by_username === currentUser.username) {
+                            deletedByDisplay = 'Вы';
+                        } else {
+                            deletedByDisplay = escapeHtml(message.extra_data.deleted_by_username);
+                        }
+                    }
+                    
+                    html += `
+                        <div class="message ${isOutgoing ? 'outgoing' : 'incoming'} message-deleted" data-message-id="${messageId}">
+                            <div class="message-row">
+                                ${!isOutgoing ? `
+                                    <div class="message-avatar">
+                                        ${avatarLetter}
+                                    </div>
+                                ` : ''}
+                                <div class="message-content">
+                                    ${!isOutgoing ? `
+                                        <div class="message-sender">
+                                            ${authorDisplay}
+                                        </div>
+                                    ` : ''}
+                                    <div class="message-bubble deleted-message">
+                                        <div class="message-text">🚫 Сообщение удалено</div>
+                                    </div>
+                                    <div class="message-time">
+                                        ${time}
+                                        ${deletedByDisplay ? 
+                                            `<span class="deleted-info ms-1" title="Удалено: ${deletedByDisplay}">
+                                                <i class="fas fa-shield-alt"></i>
+                                            </span>` : ''
+                                        }
+                                    </div>
+                                </div>
+                                ${isOutgoing ? `
+                                    <div class="message-avatar">
+                                        ${currentUser.username.charAt(0).toUpperCase()}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+                // Обычное сообщение пользователя
+                else {
+                    // Проверяем, есть ли файл для отображения
+                    let fileContent = '';
+                    if (message.message_type && message.message_type !== 'text') {
+                        fileContent = renderFileMessage(message);
+                    }
+                    
+                    html += `
+                        <div class="message ${isOutgoing ? 'outgoing' : 'incoming'}" data-message-id="${messageId}">
+                            <div class="message-row">
+                                ${!isOutgoing ? `
+                                    <div class="message-avatar">
+                                        ${avatarLetter}
+                                    </div>
+                                ` : ''}
+                                <div class="message-content">
+                                    ${!isOutgoing ? `
+                                        <div class="message-sender">
+                                            ${escapeHtml(message.username || 'Пользователь')}
+                                        </div>
+                                    ` : ''}
+                                    <div class="message-bubble">
+                                        ${(!message.message_type || message.message_type === 'text') 
+                                            ? `<div class="message-text">${messageText}</div>`
+                                            : fileContent
+                                        }
+                                        ${message.reply_markup ? renderKeyboard(message.reply_markup) : ''}
+                                    </div>
+                                    <div class="message-time">
+                                        ${time}
+                                        ${isOutgoing ? '<i class="fas fa-check ms-1" style="font-size: 10px;"></i>' : ''}
+                                        ${isEdited ? 
+                                            '<span class="edited-indicator ms-1"><i class="fas fa-pencil-alt" title="Отредактировано" style="font-size: 9px;"></i></span>' : ''
+                                        }
+                                    </div>
+                                </div>
+                                ${isOutgoing ? `
+                                    <div class="message-avatar">
+                                        ${currentUser.username.charAt(0).toUpperCase()}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            container.innerHTML = html;
+            
+            // ДОБАВЛЯЕМ ОБРАБОТЧИКИ КОНТЕКСТНОГО МЕНЮ ДЛЯ КАЖДОГО СООБЩЕНИЯ
+            container.querySelectorAll('.message').forEach(messageElement => {
+                const msgId = messageElement.dataset.messageId;
+                if (!msgId) return;
+                
+                // Находим соответствующее сообщение в массиве
+                const originalMessage = messages.find(m => 
+                    (m.message_id && m.message_id.toString() === msgId.toString()) || 
+                    (m.id && m.id.toString() === msgId.toString())
+                );
+                
+                if (originalMessage) {
+                    // Проверяем, не удалено ли сообщение
+                    const isDeleted = originalMessage.is_deleted === true || 
+                                     originalMessage.message_type === 'deleted' ||
+                                     (originalMessage.extra_data && originalMessage.extra_data.deleted === true);
+                    
+                    if (!isDeleted) {
+                        // Обработчик правого клика только для неудаленных сообщений
+                        messageElement.addEventListener('contextmenu', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            
+                            const msgData = {
+                                message_id: msgId,
+                                user_id: originalMessage.user_id,
+                                message_type: originalMessage.message_type || 'text'
+                            };
+                            
+                            showMessageContextMenu(e, messageElement, msgData);
+                        });
+                        
+                        // Долгое нажатие для мобильных
+                        let pressTimer;
+                        messageElement.addEventListener('touchstart', (e) => {
+                            pressTimer = setTimeout(() => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                
+                                if (navigator.vibrate) {
+                                    navigator.vibrate(50);
+                                }
+                                
+                                const msgData = {
+                                    message_id: msgId,
+                                    user_id: originalMessage.user_id,
+                                    message_type: originalMessage.message_type || 'text'
+                                };
+                                
+                                showMessageContextMenu(e, messageElement, msgData);
+                            }, 500);
+                        });
+                        
+                        messageElement.addEventListener('touchend', () => {
+                            clearTimeout(pressTimer);
+                        });
+                        
+                        messageElement.addEventListener('touchmove', () => {
+                            clearTimeout(pressTimer);
+                        });
+                        
+                        messageElement.addEventListener('touchcancel', () => {
+                            clearTimeout(pressTimer);
+                        });
+                        
+                        // Двойной клик для быстрого редактирования (только для своих сообщений)
+                        if (originalMessage.user_id === currentUser.id && !isDeleted) {
+                            messageElement.addEventListener('dblclick', (e) => {
+                                e.preventDefault();
+                                editMessage(msgId);
+                            });
+                        }
+                    }
+                }
+            });
+            
+            // Добавляем обработчики для кнопок клавиатуры
+            attachKeyboardHandlers();
+            
+            // После рендеринга всех сообщений, показываем клавиатуру от последнего сообщения бота
+            if (messages.length > 0) {
+                // Создаем копию массива и переворачиваем для поиска с конца
+                const reversedMessages = [...messages].reverse();
+                // Находим последнее сообщение от бота
+                const lastBotMessage = reversedMessages.find(m => m.user_id === 0);
+                if (lastBotMessage && lastBotMessage.reply_markup) {
+                    showBotKeyboard(lastBotMessage.reply_markup);
+                }
+            }
+            
+            // Прокручиваем вниз
+            setTimeout(() => {
+                container.scrollTop = container.scrollHeight;
+            }, 100);
+        }
+        
+        // Отображение клавиатуры
+        function renderKeyboard(keyboardData) {
+            if (!keyboardData) return '';
+            
+            let keyboardHTML = '';
+            
+            if (keyboardData.inline_keyboard) {
+                keyboardHTML = '<div class="inline-keyboard mt-2">';
+                keyboardData.inline_keyboard.forEach(row => {
+                    row.forEach(button => {
+                        keyboardHTML += `
+                            <button type="button" 
+                                    class="inline-btn"
+                                    data-callback="${button.callback_data || ''}"
+                                    data-url="${button.url || ''}">
+                                ${escapeHtml(button.text)}
+                            </button>
+                        `;
+                    });
+                });
+                keyboardHTML += '</div>';
+            } else if (keyboardData.keyboard) {
+                keyboardHTML = '<div class="reply-keyboard mt-2">';
+                keyboardData.keyboard.forEach(row => {
+                    row.forEach(button => {
+                        keyboardHTML += `
+                            <button type="button" class="reply-btn">
+                                ${escapeHtml(button.text)}
+                            </button>
+                        `;
+                    });
+                });
+                keyboardHTML += '</div>';
+            }
+            
+            return keyboardHTML;
+        }
+        
+        // Добавление нового сообщения
+        function appendMessage(messageData) {
+            const container = document.getElementById('chat-messages');
+            if (!container || !currentChat || currentChat !== messageData.chat_id) {
+                return;
+            }
+            
+            // Проверяем, не пустое ли сообщение
+            if (!messageData.text && !messageData.keyboard && !messageData.file_url) {
+                return;
+            }
+            
+            // Проверяем, не дублируется ли сообщение
+            const existingMessages = container.querySelectorAll('.message');
+            for (let i = existingMessages.length - 1; i >= 0; i--) {
+                const msg = existingMessages[i];
+                if (messageData.message_id && msg.dataset.messageId == messageData.message_id) {
+                    console.log('Duplicate message detected by ID, skipping');
+                    return;
+                }
+            }
+            
+            // УНИФИЦИРОВАННАЯ ОБРАБОТКА ВРЕМЕНИ
+            let messageDate;
+            if (messageData.created_at) {
+                messageDate = new Date(messageData.created_at);
+            } else if (messageData.timestamp) {
+                messageDate = new Date(messageData.timestamp);
+            } else {
+                messageDate = new Date();
+            }
+            
+            // Проверяем, валидная ли дата
+            if (isNaN(messageDate.getTime())) {
+                console.warn('Invalid date in appendMessage:', messageData);
+                messageDate = new Date();
+            }
+            
+            // ОТОБРАЖАЕМ ВРЕМЯ В ЛОКАЛЬНОМ ФОРМАТЕ ПОЛЬЗОВАТЕЛЯ
+            const time = messageDate.toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            });
+            
+            const isOutgoing = messageData.user_id === currentUser.id;
+            const avatarLetter = messageData.username ? messageData.username.charAt(0).toUpperCase() : '?';
+            
+            // ВАЖНО: Используем message_id если есть, иначе id, иначе генерируем
+            const messageId = messageData.message_id || messageData.id || Date.now();
+            
+            console.log('Appending message with ID:', messageId, 'Message data:', messageData);
+            
+            // Определяем режим парсинга и форматируем текст
+            const parseMode = messageData.parse_mode || 'text';
+            let messageText = messageData.text || '';
+            
+            if (parseMode === 'HTML') {
+                // Для HTML не экранируем, оставляем как есть
+                messageText = messageText;
+            } else {
+                // Для обычного текста экранируем и заменяем переносы
+                messageText = escapeHtml(messageText);
+                // Заменяем \n на <br> для отображения в HTML
+                messageText = messageText.replace(/\\n/g, '<br>').replace(/\n/g, '<br>');
+            }
+            
+            const messageElement = document.createElement('div');
+            messageElement.dataset.messageId = messageId;
+            
+            // Проверяем, отредактировано ли сообщение
+            const isEdited = messageData.updated_at && messageData.updated_at !== messageData.created_at;
+            
+            // Системное сообщение (user_id = 0)
+            if (messageData.user_id === 0) {
+                messageElement.className = 'message system';
+                messageElement.innerHTML = `
+                    <div class="message-bubble">
+                        <div class="message-text">${messageText}</div>
+                    </div>
+                    <div class="message-time">${time}</div>
+                `;
+            } else {
+                // Обычное сообщение пользователя
+                messageElement.className = `message ${isOutgoing ? 'outgoing' : 'incoming'}`;
+                
+                let messageContent = `
+                    <div class="message-row">
+                        ${!isOutgoing ? `
+                            <div class="message-avatar">
+                                ${avatarLetter}
+                            </div>
+                        ` : ''}
+                        <div class="message-content">
+                            ${!isOutgoing ? `
+                                <div class="message-sender">
+                                    ${escapeHtml(messageData.username || 'Пользователь')}
+                                </div>
+                            ` : ''}
+                            <div class="message-bubble">
+                                ${(!messageData.message_type || messageData.message_type === 'text') 
+                                    ? `<div class="message-text">${messageText}</div>`
+                                    : renderFileMessage(messageData)
+                                }
+                                ${messageData.keyboard ? renderKeyboard(messageData.keyboard) : ''}
+                            </div>
+                            <div class="message-time">
+                                ${time}
+                                ${isOutgoing ? '<i class="fas fa-check ms-1" style="font-size: 10px;"></i>' : ''}
+                                ${isEdited ? 
+                                    '<span class="edited-indicator ms-1"><i class="fas fa-pencil-alt" style="font-size: 9px;" title="Отредактировано"></i></span>' : ''
+                                }
+                            </div>
+                        </div>
+                        ${isOutgoing ? `
+                            <div class="message-avatar">
+                                ${currentUser.username.charAt(0).toUpperCase()}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                messageElement.innerHTML = messageContent;
+            }
+            
+            // Добавляем обработчики контекстного меню
+            messageElement.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const msgData = {
+                    message_id: messageElement.dataset.messageId,
+                    user_id: messageData.user_id || (isOutgoing ? currentUser.id : 0),
+                    message_type: messageData.message_type || 'text'
+                };
+                
+                showMessageContextMenu(e, messageElement, msgData);
+            });
+            
+            // Долгое нажатие для мобильных
+            let pressTimer;
+            messageElement.addEventListener('touchstart', (e) => {
+                pressTimer = setTimeout(() => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    if (navigator.vibrate) {
+                        navigator.vibrate(50);
+                    }
+                    
+                    const msgData = {
+                        message_id: messageElement.dataset.messageId,
+                        user_id: messageData.user_id || (isOutgoing ? currentUser.id : 0),
+                        message_type: messageData.message_type || 'text'
+                    };
+                    
+                    showMessageContextMenu(e, messageElement, msgData);
+                }, 500);
+            });
+            
+            messageElement.addEventListener('touchend', () => clearTimeout(pressTimer));
+            messageElement.addEventListener('touchmove', () => clearTimeout(pressTimer));
+            messageElement.addEventListener('touchcancel', () => clearTimeout(pressTimer));
+            
+            container.appendChild(messageElement);
+            
+            // Прокручиваем вниз
+            requestAnimationFrame(() => {
+                container.scrollTop = container.scrollHeight;
+            });
+            
+            // Добавляем обработчики для кнопок клавиатуры
+            setTimeout(() => {
+                attachKeyboardHandlers();
+            }, 50);
+        }
+        
+        // Прикрепление обработчиков к клавиатуре
+        function attachKeyboardHandlers() {
+            // Inline кнопки
+            document.querySelectorAll('.inline-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const callbackData = this.dataset.callback;
+                    const url = this.dataset.url;
+                    
+                    if (url) {
+                        window.open(url, '_blank');
+                    } else if (callbackData) {
+                        handleCallback(callbackData);
+                    }
+                });
+            });
+            
+            // Reply кнопки
+            document.querySelectorAll('.reply-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const text = this.textContent.trim();
+                    const input = document.getElementById('message-input');
+                    input.value = text;
+                    input.focus();
+                    sendMessage();
+                });
+            });
+        }
+        
+        // Отправка сообщения
+        async function sendMessage() {
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            
+            if (!text || !currentChat) {
+                return;
+            }
+            
+            // Очищаем поле ввода и сбрасываем высоту
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Текущее время в ISO формате (UTC) для сервера
+            const now = new Date();
+            
+            // Создаем временное сообщение с уникальным ID
+            const tempId = Date.now() + Math.random();
+            const tempMessage = {
+                chat_id: currentChat,
+                user_id: currentUser.id,
+                username: currentUser.username,
+                text: text,
+                message_type: 'text',
+                created_at: now.toISOString(),
+                timestamp: now.toISOString(),
+                message_id: tempId,
+                id: tempId
+            };
+            
+            // НЕ ПОКАЗЫВАЕМ сообщение пользователя сразу
+            // Сообщение пользователя будет показано только после ответа бота
+            
+            try {
+                // Отправляем через WebSocket
+                if (websocket && websocket.readyState === WebSocket.OPEN) {
+                    websocket.send(JSON.stringify({
+                        type: 'message',
+                        chat_id: currentChat,
+                        text: text
+                    }));
+                    
+                    // Ждем ответ от бота через WebSocket
+                    // Сообщение пользователя появится вместе с ответом бота
+                    
+                } else {
+                    // Отправляем через REST API, если WebSocket не доступен
+                    const response = await apiRequest(`/api/chat/${currentChat}/send`, {
+                        method: 'POST',
+                        body: JSON.stringify({ text: text })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error('Failed to send message');
+                    }
+                    
+                    const data = await response.json();
+                    console.log('Message sent, server response:', data);
+                    
+                    // Показываем сообщение пользователя ТОЛЬКО после получения ответа от сервера
+                    if (data.text) {
+                        // Создаем сообщение пользователя
+                        const userMessage = {
+                            chat_id: currentChat,
+                            user_id: currentUser.id,
+                            username: currentUser.username,
+                            text: text,
+                            message_type: 'text',
+                            created_at: now.toISOString(),
+                            timestamp: now.toISOString(),
+                            message_id: data.message_id || tempId
+                        };
+                        
+                        // Показываем сообщение пользователя
+                        appendMessage(userMessage);
+                        
+                        // Если есть ответ бота, показываем его
+                        if (data.bot_response) {
+                            const botMessage = {
+                                chat_id: currentChat,
+                                user_id: 0,
+                                username: 'Margelet Bot',
+                                text: data.bot_response.text,
+                                message_type: 'text',
+                                created_at: new Date().toISOString(),
+                                timestamp: new Date().toISOString(),
+                                message_id: data.bot_response.message_id,
+                                parse_mode: data.bot_response.parse_mode || 'text',
+                                keyboard: data.bot_response.keyboard
+                            };
+                            appendMessage(botMessage);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error sending message:', error);
+                showError('Ошибка отправки сообщения');
+            }
+            
+            // Сбрасываем статус "печатает"
+            sendTypingStatus(false);
+        }
+        
+        // Обработка callback данных
+		async function handleCallback(callbackData) {
+			if (!currentChat) return;
+			
+			console.log('Handling callback:', callbackData);
+			
+			// Показываем индикатор загрузки
+			showSystemNotification('Обработка запроса...');
+			
+			try {
+				// Отправляем через WebSocket
+				if (websocket && websocket.readyState === WebSocket.OPEN) {
+					websocket.send(JSON.stringify({
+						type: 'callback',
+						chat_id: currentChat,
+						callback_data: callbackData
+					}));
+					
+					// Не показываем дополнительных уведомлений - ответ придет через WebSocket
+				} else {
+					// Отправляем через REST API, если WebSocket не доступен
+					const response = await apiRequest(`/api/chat/${currentChat}/callback`, {
+						method: 'POST',
+						body: JSON.stringify({
+							callback_data: callbackData
+						})
+					});
+					
+					if (response && response.ok) {
+						const data = await response.json();
+						if (data.text) {
+							appendMessage({
+								chat_id: currentChat,
+								user_id: 0,
+								username: 'Margelet Bot',
+								text: data.text,
+								message_type: 'text',
+								timestamp: new Date().toISOString(),
+								keyboard: data.keyboard
+							});
+						}
+					} else {
+						showError('Ошибка обработки callback');
+					}
+				}
+			} catch (error) {
+				console.error('Error handling callback:', error);
+				showError('Ошибка обработки запроса');
+			}
+		}
+        
+        // Показать меню прикрепления файлов
+        function showAttachMenu() {
+            const attachBtn = document.getElementById('attach-btn');
+            const rect = attachBtn.getBoundingClientRect();
+            
+            const menu = document.createElement('div');
+            menu.className = 'dropdown-menu show';
+            
+            // Определяем позицию меню
+            const menuHeight = 300; // Увеличили высоту для новых пунктов
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const spaceAbove = rect.top;
+            
+            if (spaceBelow < menuHeight && spaceAbove > menuHeight) {
+                // Показываем сверху, если снизу мало места
+                menu.style.position = 'fixed';
+                menu.style.bottom = (window.innerHeight - rect.top + 5) + 'px';
+                menu.style.left = rect.left + 'px';
+                menu.style.transform = 'none';
+            } else {
+                // Показываем снизу по умолчанию
+                menu.style.position = 'fixed';
+                menu.style.top = rect.bottom + 5 + 'px';
+                menu.style.left = rect.left + 'px';
+                menu.style.transform = 'none';
+            }
+            
+            // Проверяем, поддерживает ли устройство камеру
+            const hasCameraSupport = 'mediaDevices' in navigator && 'getUserMedia' in navigator.mediaDevices;
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            let cameraButtons = '';
+            if (hasCameraSupport && isMobile) {
+                cameraButtons = `
+                    <div class="dropdown-divider"></div>
+                    <h6 class="dropdown-header">Камера</h6>
+                    <button class="dropdown-item" type="button" onclick="capturePhoto()">
+                        <i class="fas fa-camera me-2"></i> Сделать фото
+                    </button>
+                `;
+            } else if (hasCameraSupport) {
+                cameraButtons = `
+                    <div class="dropdown-divider"></div>
+                    <h6 class="dropdown-header">Камера</h6>
+                    <button class="dropdown-item" type="button" onclick="capturePhoto()">
+                        <i class="fas fa-camera me-2"></i> Сделать снимок
+                    </button>
+                `;
+            }
+            
+            menu.innerHTML = `
+                <h6 class="dropdown-header">Файлы</h6>
+                <button class="dropdown-item" type="button" onclick="attachFile('photo')">
+                    <i class="fas fa-image me-2"></i> Выбрать фото
+                </button>
+                <button class="dropdown-item" type="button" onclick="attachFile('document')">
+                    <i class="fas fa-file me-2"></i> Выбрать документ
+                </button>
+                ${cameraButtons}
+                <div class="dropdown-divider"></div>
+                <h6 class="dropdown-header">Другое</h6>
+                <button class="dropdown-item" type="button" onclick="attachFile('location')">
+                    <i class="fas fa-map-marker-alt me-2"></i> Геолокация
+                </button>
+                <button class="dropdown-item" type="button" onclick="attachFile('contact')">
+                    <i class="fas fa-address-book me-2"></i> Контакт
+                </button>
+                <div class="dropdown-divider"></div>
+                <button class="dropdown-item" type="button" onclick="selectFiles()">
+                    <i class="fas fa-upload me-2"></i> Загрузить файлы
+                </button>
+            `;
+            
+            document.body.appendChild(menu);
+            
+            // Закрытие меню при клике вне его
+            document.addEventListener('click', function closeMenu(e) {
+                if (!attachBtn.contains(e.target) && !menu.contains(e.target)) {
+                    menu.remove();
+                    document.removeEventListener('click', closeMenu);
+                }
+            });
+        }
+        
+        // Прикрепление файла
+        function attachFile(type) {
+            switch (type) {
+                case 'photo':
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    input.multiple = true;
+                    input.style.display = 'none';
+                    
+                    input.onchange = function(e) {
+                        handleFileSelect(e);
+                    };
+                    
+                    document.body.appendChild(input);
+                    input.click();
+                    setTimeout(() => input.remove(), 1000);
+                    break;
+                    
+                case 'document':
+                    const docInput = document.createElement('input');
+                    docInput.type = 'file';
+                    docInput.multiple = true;
+                    docInput.style.display = 'none';
+                    
+                    docInput.onchange = function(e) {
+                        handleFileSelect(e);
+                    };
+                    
+                    document.body.appendChild(docInput);
+                    docInput.click();
+                    setTimeout(() => docInput.remove(), 1000);
+                    break;
+                    
+                case 'location':
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(position => {
+                            const lat = position.coords.latitude;
+                            const lng = position.coords.longitude;
+                            
+                            const message = `📍 Моя геолокация: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                            document.getElementById('message-input').value = message;
+                        }, error => {
+                            showError('Не удалось получить геолокацию');
+                        });
+                    } else {
+                        showError('Геолокация не поддерживается');
+                    }
+                    break;
+                    
+                case 'contact':
+                    showSystemNotification('Выбор контакта (в разработке)');
+                    break;
+            }
+        }
+
+        // Захват фото с камеры
+        async function capturePhoto() {
+            if (!currentChat) {
+                showError('Сначала выберите чат');
+                return;
+            }
+            
+            try {
+                // Проверяем поддержку медиа-устройств
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showError('Ваше устройство не поддерживает доступ к камере');
+                    return;
+                }
+                
+                // Создаем элемент video для предпросмотра
+                const video = document.createElement('video');
+                video.style.position = 'fixed';
+                video.style.top = '0';
+                video.style.left = '0';
+                video.style.width = '100%';
+                video.style.height = '100%';
+                video.style.objectFit = 'cover';
+                video.style.zIndex = '2000';
+                video.style.backgroundColor = 'black';
+                video.setAttribute('playsinline', 'true');
+                video.setAttribute('autoplay', 'true');
+                
+                // Создаем кнопки управления
+                const controls = document.createElement('div');
+                controls.style.position = 'fixed';
+                controls.style.bottom = '30px';
+                controls.style.left = '0';
+                controls.style.right = '0';
+                controls.style.display = 'flex';
+                controls.style.justifyContent = 'center';
+                controls.style.gap = '20px';
+                controls.style.zIndex = '2001';
+                
+                const captureBtn = document.createElement('button');
+                captureBtn.className = 'btn btn-primary btn-lg rounded-circle';
+                captureBtn.style.width = '70px';
+                captureBtn.style.height = '70px';
+                captureBtn.innerHTML = '<i class="fas fa-camera"></i>';
+                
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'btn btn-danger btn-lg rounded-circle';
+                closeBtn.style.width = '70px';
+                closeBtn.style.height = '70px';
+                closeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                
+                const flipBtn = document.createElement('button');
+                flipBtn.className = 'btn btn-secondary btn-lg rounded-circle';
+                flipBtn.style.width = '70px';
+                flipBtn.style.height = '70px';
+                flipBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                
+                controls.appendChild(closeBtn);
+                controls.appendChild(captureBtn);
+                controls.appendChild(flipBtn);
+                
+                document.body.appendChild(video);
+                document.body.appendChild(controls);
+                
+                // Переменная для хранения текущего потока
+                let currentStream = null;
+                let usingFrontCamera = true; // По умолчанию фронтальная камера
+                
+                // Функция для запуска камеры
+                async function startCamera(facingMode = 'user') {
+                    if (currentStream) {
+                        currentStream.getTracks().forEach(track => track.stop());
+                    }
+                    
+                    try {
+                        const constraints = {
+                            video: {
+                                facingMode: facingMode,
+                                width: { ideal: 1280 },
+                                height: { ideal: 720 }
+                            },
+                            audio: false
+                        };
+                        
+                        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+                        video.srcObject = currentStream;
+                    } catch (error) {
+                        console.error('Camera error:', error);
+                        showError('Не удалось получить доступ к камере');
+                        cleanup();
+                    }
+                }
+                
+                // Запускаем камеру
+                await startCamera('user');
+                
+                // Обработчик для кнопки захвата
+                captureBtn.onclick = () => {
+                    // Создаем canvas для захвата кадра
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    
+                    const context = canvas.getContext('2d');
+                    
+                    // Если используем фронтальную камеру, отражаем изображение
+                    if (usingFrontCamera) {
+                        context.translate(canvas.width, 0);
+                        context.scale(-1, 1);
+                    }
+                    
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    
+                    // Конвертируем в blob
+                    canvas.toBlob(async (blob) => {
+                        // Создаем файл из blob
+                        const file = new File([blob], `photo_${Date.now()}.jpg`, { type: 'image/jpeg' });
+                        
+                        // Очищаем интерфейс камеры
+                        cleanup();
+                        
+                        // Показываем превью перед отправкой
+                        showPhotoPreview(file);
+                        
+                    }, 'image/jpeg', 0.9);
+                };
+                
+                // Обработчик для переключения камеры
+                flipBtn.onclick = async () => {
+                    usingFrontCamera = !usingFrontCamera;
+                    await startCamera(usingFrontCamera ? 'user' : 'environment');
+                };
+                
+                // Обработчик для закрытия
+                closeBtn.onclick = cleanup;
+                
+                // Функция очистки
+                function cleanup() {
+                    if (currentStream) {
+                        currentStream.getTracks().forEach(track => track.stop());
+                    }
+                    video.remove();
+                    controls.remove();
+                }
+                
+                // Обработка нажатия Escape
+                const escHandler = (e) => {
+                    if (e.key === 'Escape') {
+                        cleanup();
+                        document.removeEventListener('keydown', escHandler);
+                    }
+                };
+                document.addEventListener('keydown', escHandler);
+                
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                showError('Ошибка доступа к камере: ' + error.message);
+            }
+        }
+
+        // Показать превью фото перед отправкой
+        function showPhotoPreview(file) {
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                // Создаем модальное окно с превью
+                const modal = document.createElement('div');
+                modal.style.position = 'fixed';
+                modal.style.top = '0';
+                modal.style.left = '0';
+                modal.style.right = '0';
+                modal.style.bottom = '0';
+                modal.style.backgroundColor = 'rgba(0,0,0,0.9)';
+                modal.style.display = 'flex';
+                modal.style.flexDirection = 'column';
+                modal.style.alignItems = 'center';
+                modal.style.justifyContent = 'center';
+                modal.style.zIndex = '2000';
+                
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.maxWidth = '90%';
+                img.style.maxHeight = '70%';
+                img.style.objectFit = 'contain';
+                img.style.borderRadius = '10px';
+                img.style.marginBottom = '20px';
+                
+                const controls = document.createElement('div');
+                controls.style.display = 'flex';
+                controls.style.gap = '20px';
+                
+                const sendBtn = document.createElement('button');
+                sendBtn.className = 'btn btn-success btn-lg';
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Отправить';
+                
+                const cancelBtn = document.createElement('button');
+                cancelBtn.className = 'btn btn-danger btn-lg';
+                cancelBtn.innerHTML = '<i class="fas fa-times me-2"></i>Отмена';
+                
+                controls.appendChild(cancelBtn);
+                controls.appendChild(sendBtn);
+                
+                modal.appendChild(img);
+                modal.appendChild(controls);
+                document.body.appendChild(modal);
+                
+                // Отправка фото
+                sendBtn.onclick = async () => {
+                    modal.remove();
+                    await uploadFile(file, currentChat);
+                    
+                    // Показываем сообщение локально
+                    const message = {
+                        chat_id: currentChat,
+                        user_id: currentUser.id,
+                        username: currentUser.username,
+                        text: '[photo] Фото',
+                        message_type: 'photo',
+                        file_url: URL.createObjectURL(file),
+                        file_name: file.name,
+                        file_size: file.size,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    appendMessage(message);
+                };
+                
+                // Отмена
+                cancelBtn.onclick = () => {
+                    modal.remove();
+                };
+                
+                // Закрытие по Escape
+                const escHandler = (e) => {
+                    if (e.key === 'Escape') {
+                        modal.remove();
+                        document.removeEventListener('keydown', escHandler);
+                    }
+                };
+                document.addEventListener('keydown', escHandler);
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        
+        // Показать системное уведомление
+        function showSystemNotification(message) {
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed bottom-0 end-0 p-3';
+            toast.style.zIndex = '11';
+            
+            toast.innerHTML = `
+                <div class="toast show" role="alert">
+                    <div class="toast-header">
+                        <i class="fas fa-info-circle text-primary me-2"></i>
+                        <strong class="me-auto">Система</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${escapeHtml(message)}
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+        
+        // Показать ошибку
+        function showError(message) {
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed top-0 end-0 p-3';
+            toast.style.zIndex = '11';
+            
+            toast.innerHTML = `
+                <div class="toast show" role="alert">
+                    <div class="toast-header bg-danger text-white">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong class="me-auto">Ошибка</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${escapeHtml(message)}
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+        
+        // Создание нового чата
+        function createNewChat() {
+            const chatName = prompt('Введите название нового чата:');
+            if (chatName && chatName.trim()) {
+                const newChatId = Date.now();
+                selectChat(newChatId, chatName.trim());
+                
+                setTimeout(() => {
+                    appendMessage({
+                        chat_id: newChatId,
+                        user_id: 0,
+                        username: 'System',
+                        text: `Чат "${chatName}" создан! Начните общение.`,
+                        message_type: 'text',
+                        timestamp: new Date().toISOString()
+                    });
+                }, 500);
+            }
+        }
+        
+        // Создание чата с ботом
+        async function createBotChat() {
+            const chatId = 1000000 + currentUser.id;
+            selectChat(chatId, '🤖 Чат с ботом');
+            
+            setTimeout(() => {
+                appendMessage({
+                    chat_id: chatId,
+                    user_id: 0,
+                    username: 'Margelet Bot',
+                    text: '👋 Привет! Я Margelet Bot. Готов помочь вам!',
+                    message_type: 'text',
+                    timestamp: new Date().toISOString()
+                });
+            }, 500);
+        }
+        
+        // Создание группового чата
+        function createGroupChat() {
+            const groupName = prompt('Введите название группового чата:');
+            if (groupName && groupName.trim()) {
+                const groupId = Date.now() + 1;
+                selectChat(groupId, `👥 ${groupName.trim()}`);
+                
+                setTimeout(() => {
+                    appendMessage({
+                        chat_id: groupId,
+                        user_id: 0,
+                        username: 'System',
+                        text: `Групповой чат "${groupName}" создан! Добавьте участников.`,
+                        message_type: 'text',
+                        timestamp: new Date().toISOString()
+                    });
+                }, 500);
+            }
+        }
+        
+        // Поиск чатов
+        function searchChats(event) {
+            const searchTerm = event.target.value.toLowerCase();
+            const chatItems = document.querySelectorAll('.chat-item');
+            
+            chatItems.forEach(item => {
+                const title = item.querySelector('strong').textContent.toLowerCase();
+                const lastMessage = item.querySelector('small').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || lastMessage.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Показать информацию о чате
+        async function showChatInfo() {
+            if (!currentChat) return;
+            
+            try {
+                const response = await apiRequest(`/api/chat/${currentChat}/messages?limit=1`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const messages = data.messages;
+                    
+                    let infoHtml = `
+                        <div class="text-center mb-3">
+                            <div class="chat-avatar mx-auto mb-2" style="width: 80px; height: 80px; font-size: 32px;">
+                                ${currentChatInfo.title.charAt(0).toUpperCase()}
+                            </div>
+                            <h5>${escapeHtml(currentChatInfo.title)}</h5>
+                            <p class="text-muted">ID: ${currentChat}</p>
+                        </div>
+                        <hr>
+                        <div class="mb-3">
+                            <h6>Статистика:</h6>
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Сообщений:</span>
+                                    <span>${messages.length}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Создан:</span>
+                                    <span>${messages.length > 0 ? formatDate(new Date(messages[0].created_at)) : 'Неизвестно'}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Последнее сообщение:</span>
+                                    <span>${messages.length > 0 ? formatDate(new Date(messages[messages.length - 1].created_at)) : 'Нет'}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    `;
+                    
+                    document.getElementById('chat-info-content').innerHTML = infoHtml;
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('chatInfoModal'));
+                    modal.show();
+                }
+            } catch (error) {
+                console.error('Error loading chat info:', error);
+                showError('Ошибка загрузки информации о чате');
+            }
+        }
+        
+        // Очистить историю чата
+		async function clearChatHistory() {
+			if (!currentChat || !confirm('Вы уверены, что хотите очистить историю этого чата? Это действие нельзя отменить.')) {
+				return;
+			}
+			
+			try {
+				// Отправляем запрос на сервер для удаления сообщений
+				const response = await apiRequest(`/api/chat/${currentChat}/messages`, {
+					method: 'DELETE'
+				});
+				
+				if (response && response.ok) {
+					const data = await response.json();
+					const container = document.getElementById('chat-messages');
+					container.innerHTML = `
+						<div class="text-center py-5 text-muted">
+							<i class="fas fa-broom fa-2x mb-3"></i>
+							<h5>История очищена</h5>
+							<p>${data.message || 'Начните новый диалог!'}</p>
+						</div>
+					`;
+					
+					showSystemNotification('История чата очищена');
+					loadChats();  // Обновляем список чатов
+				} else if (response && response.status === 403) {
+					// Ошибка доступа
+					const errorData = await response.json();
+					showError(errorData.detail || 'У вас нет прав для очистки истории чата');
+				} else {
+					const errorData = await response ? await response.json() : {detail: 'Неизвестная ошибка'};
+					console.error('Server error:', errorData);
+					showError('Ошибка при очистке истории');
+				}
+				
+			} catch (error) {
+				console.error('Error clearing chat history:', error);
+				showError('Ошибка очистки истории');
+			}
+		}
+        
+        // Экспорт чата
+        function exportChat() {
+            if (!currentChat) return;
+            
+            const messages = [];
+            document.querySelectorAll('#chat-messages .message:not(.system)').forEach(messageEl => {
+                const textEl = messageEl.querySelector('.message-text');
+                const timeEl = messageEl.querySelector('.message-time');
+                const senderEl = messageEl.querySelector('.message-sender');
+                
+                const text = textEl ? textEl.textContent : 'Файл';
+                const time = timeEl ? timeEl.textContent.trim() : '';
+                const sender = senderEl ? senderEl.textContent : 'Вы';
+                
+                messages.push({
+                    text: text,
+                    time: time,
+                    sender: sender
+                });
+            });
+            
+            if (messages.length === 0) {
+                showError('Нет сообщений для экспорта');
+                return;
+            }
+            
+            let exportText = `Чат: ${currentChatInfo.title}\n`;
+            exportText += `Экспорт: ${new Date().toLocaleString()}\n`;
+            exportText += '='.repeat(50) + '\n\n';
+            
+            messages.forEach(msg => {
+                exportText += `[${msg.time}] ${msg.sender}: ${msg.text}\n`;
+            });
+            
+            const blob = new Blob([exportText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `chat_${currentChat}_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showSystemNotification('Чат экспортирован');
+		}
+		// Восстановить чат из файла
+		async function restoreChat() {
+			if (!currentChat) {
+				showError('Сначала выберите чат');
+				return;
+			}
+			
+			if (!currentUser.is_admin) {
+				showError('Только администраторы могут восстанавливать чаты');
+				return;
+			}
+			
+			const fileInput = document.getElementById('restore-file-input');
+			fileInput.value = '';
+			fileInput.click();
+			
+			fileInput.onchange = async function(event) {
+				const file = event.target.files[0];
+				if (!file) return;
+				
+				// Подтверждение
+				if (!confirm(`Вы уверены, что хотите восстановить историю чата из файла "${file.name}"?\nЭто добавит сообщения к существующей истории.`)) {
+					return;
+				}
+				
+				const formData = new FormData();
+				formData.append('file', file);
+				
+				showSystemNotification('Загрузка файла...');
+				
+				try {
+					const token = localStorage.getItem('auth_token');
+					const response = await fetch(`/api/chat/${currentChat}/restore`, {
+						method: 'POST',
+						headers: {
+							'Authorization': `Bearer ${token}`
+						},
+						body: formData
+					});
+					
+					if (response.ok) {
+						const data = await response.json();
+						showSystemNotification(data.message || 'Чат восстановлен');
+						
+						// Перезагружаем сообщения
+						await loadChatMessages(currentChat);
+						
+						// Показываем уведомление о количестве восстановленных сообщений
+						if (data.restored_count) {
+							showSystemNotification(`✅ Восстановлено ${data.restored_count} сообщений`);
+						}
+					} else {
+						const error = await response.json();
+						showError(error.detail || 'Ошибка восстановления чата');
+					}
+				} catch (error) {
+					console.error('Error restoring chat:', error);
+					showError('Ошибка восстановления чата');
+				}
+			};
+		}
+
+        // Выход из аккаунта
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+                    }
+                });
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+            
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('session_token');
+            window.location.href = '/login';
+        }
+        
+        // Обработка изменения размера окна
+        function handleResize() {
+            if (window.innerWidth >= 768) {
+                document.getElementById('chat-sidebar').classList.add('active');
+            } else if (currentChat) {
+                document.getElementById('chat-sidebar').classList.remove('active');
+            }
+        }
+        
+        // Экранирование HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            
+            // Сначала заменяем реальные переносы строк на маркеры
+            text = text.replace(/\n/g, '___NEWLINE___');
+            
+            // Экранируем HTML
+            const div = document.createElement('div');
+            div.textContent = text;
+            let escaped = div.innerHTML;
+            
+            // Возвращаем переносы строк
+            escaped = escaped.replace(/___NEWLINE___/g, '\n');
+            
+            return escaped;
+        }
+        
+        function formatDate(date) {
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            
+            // Сравниваем даты в локальном времени
+            const dateStr = date.toLocaleDateString();
+            const todayStr = today.toLocaleDateString();
+            const yesterdayStr = yesterday.toLocaleDateString();
+            
+            if (dateStr === todayStr) {
+                return 'Сегодня';
+            } else if (dateStr === yesterdayStr) {
+                return 'Вчера';
+            } else {
+                return date.toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+            }
+        }
+        
+        // Ping WebSocket для поддержания соединения
+        setInterval(() => {
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+                websocket.send(JSON.stringify({ type: 'ping' }));
+            }
+        }, 30000);
+        
+        // Обработка видимости страницы
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                if (websocket && websocket.readyState === WebSocket.OPEN && currentChat) {
+                    websocket.send(JSON.stringify({
+                        type: 'typing',
+                        chat_id: currentChat,
+                        is_typing: false
+                    }));
+                }
+            }
+        });
+		
+		// ============== ФУНКЦИИ ДЛЯ КЛАВИАТУРЫ ==============
+
+		// Переменная для отслеживания состояния клавиатуры
+		let keyboardVisible = false;
+
+		// Функция для обновления видимости кнопки клавиатуры
+		function updateKeyboardButtonVisibility() {
+			const keyboardBtn = document.getElementById('keyboard-btn');
+			if (!keyboardBtn) return;
+			
+			// Показываем кнопку ТОЛЬКО в чате с ботом
+			if (currentChat === currentUser.id) {
+				keyboardBtn.style.display = 'block';
+			} else {
+				keyboardBtn.style.display = 'none';
+				if (keyboardVisible) {
+					hideKeyboard();
+				}
+			}
+		}
+
+		// Функция для переключения клавиатуры
+		function toggleKeyboard() {
+			if (!currentChat) return;
+			
+			if (currentChat !== currentUser.id) {
+				showSystemNotification('Клавиатура доступна только в чате с ботом');
+				return;
+			}
+			
+			if (keyboardVisible) {
+				hideKeyboard();
+			} else {
+				showBotKeyboard();
+			}
+		}
+
+		// Функция для отображения клавиатуры
+		function showBotKeyboard() {
+			const container = document.getElementById('keyboard-container');
+			if (!container) return;
+			
+			// Удаляем старую клавиатуру, если есть
+			const oldKeyboard = document.getElementById('bot-keyboard');
+			if (oldKeyboard) {
+				oldKeyboard.remove();
+			}
+			
+			// Создаем компактную клавиатуру с салатовыми кнопками
+			const keyboardHtml = `
+				<div class="bot-keyboard" id="bot-keyboard">
+					<div class="keyboard-buttons">
+						<button class="keyboard-btn" data-cmd="/start">
+							<span class="btn-emoji">🚀</span>
+							<span class="btn-text">start</span>
+						</button>
+						<button class="keyboard-btn" data-cmd="/help">
+							<span class="btn-emoji">❓</span>
+							<span class="btn-text">help</span>
+						</button>
+						<button class="keyboard-btn" data-cmd="/weather">
+							<span class="btn-emoji">🌤️</span>
+							<span class="btn-text">weather</span>
+						</button>
+					</div>
+				</div>
+			`;
+			
+			container.innerHTML = keyboardHtml;
+			keyboardVisible = true;
+			
+			// Добавляем обработчики для кнопок
+			document.querySelectorAll('.keyboard-btn').forEach(btn => {
+				btn.addEventListener('click', function(e) {
+					e.preventDefault();
+					const cmd = this.dataset.cmd;
+					
+					// Легкий эффект нажатия
+					this.style.transform = 'scale(0.98)';
+					this.style.backgroundColor = '#c8e6c9'; // чуть темнее при нажатии
+					
+					setTimeout(() => {
+						this.style.transform = '';
+						this.style.backgroundColor = '';
+					}, 100);
+					
+					handleKeyboardCommand(cmd);
+				});
+			});
+		}
+
+		// Функция для скрытия клавиатуры
+		function hideKeyboard() {
+			const keyboard = document.getElementById('bot-keyboard');
+			if (!keyboard) {
+				keyboardVisible = false;
+				return;
+			}
+			
+			// Плавное исчезновение
+			keyboard.style.opacity = '0';
+			keyboard.style.transform = 'translateY(10px)';
+			
+			setTimeout(() => {
+				const container = document.getElementById('keyboard-container');
+				if (container && container.innerHTML.includes('bot-keyboard')) {
+					container.innerHTML = '';
+				}
+				keyboardVisible = false;
+			}, 200);
+		}
+
+		// Обработка команды с клавиатуры
+		function handleKeyboardCommand(command) {
+			if (!currentChat) return;
+			
+			console.log('Keyboard command:', command);
+			
+			// Скрываем клавиатуру СРАЗУ после нажатия
+			hideKeyboard();
+			
+			// Отправляем команду
+			const input = document.getElementById('message-input');
+			if (input) {
+				input.value = command;
+				sendMessage();
+			}
+		}
+
+		// Обновляем selectChat - убираем автоматический показ клавиатуры
+		const originalSelectChat = selectChat;
+		selectChat = async function(chatId, chatTitle) {
+			hideKeyboard(); // Просто скрываем клавиатуру при смене чата
+			await originalSelectChat(chatId, chatTitle);
+			updateKeyboardButtonVisibility(); // Обновляем видимость кнопки
+		};
+
+		// Исправляем обработку WebSocket, чтобы клавиатура НЕ появлялась при ответе бота
+		const originalHandleWebSocketMessage = handleWebSocketMessage;
+		handleWebSocketMessage = function(message) {
+			// Проверяем тип сообщения
+			if (message.type === 'bot_response') {
+				console.log('Bot response received, hiding keyboard if visible');
+				
+				// Скрываем клавиатуру если она видна
+				if (keyboardVisible) {
+					hideKeyboard();
+				}
+				
+				// Удаляем keyboard из сообщения, чтобы он не вызывал показ клавиатуры
+				if (message.keyboard) {
+					console.log('Removing keyboard from bot response to prevent auto-show');
+					delete message.keyboard;
+				}
+			}
+			
+			// Вызываем оригинальную функцию
+			originalHandleWebSocketMessage(message);
+		};
+
+		// Инициализация
+		document.addEventListener('DOMContentLoaded', function() {
+			const keyboardBtn = document.getElementById('keyboard-btn');
+			if (keyboardBtn) {
+				keyboardBtn.removeEventListener('click', toggleKeyboard);
+				keyboardBtn.addEventListener('click', toggleKeyboard);
+			}
+			updateKeyboardButtonVisibility();
+		});
+	
+</script>
+</body>
+</html>
